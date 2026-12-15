@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT 공차 · 끼워맞춤 계산기</title>
+<link rel="stylesheet" href="common.css">
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1c2330; --muted:#667085; --line:#d9dee7; --soft:#eef1f6;
+  --hole:#2563eb; --hole-soft:rgba(37,99,235,.18);
+  --shaft:#e07a10; --shaft-soft:rgba(224,122,16,.22);
+  --clear:#16a34a; --trans:#ca8a04; --inter:#dc2626;
+  --accent:#2563eb; --metal:#c7ced9; --metal-dark:#8a94a6;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f141b; --panel:#171d26; --ink:#e6eaf0; --muted:#98a2b3; --line:#2b3442; --soft:#1f2732;
+    --hole:#60a5fa; --hole-soft:rgba(96,165,250,.2);
+    --shaft:#f59e0b; --shaft-soft:rgba(245,158,11,.24);
+    --clear:#4ade80; --trans:#facc15; --inter:#f87171;
+    --accent:#60a5fa; --metal:#3a4453; --metal-dark:#5d6a7e;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.5}
+header{padding:28px 16px 8px;max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 48px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 12px;font-size:1.05rem}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+label.small{font-size:.85rem;color:var(--muted)}
+.dia-wrap{display:flex;align-items:center;gap:6px;font-size:1.6rem;font-weight:700}
+.dia-wrap input{width:150px;font-size:1.5rem;font-weight:700;padding:6px 10px;border:2px solid var(--line);
+  border-radius:10px;background:var(--soft);color:var(--ink)}
+.dia-wrap input:focus{outline:none;border-color:var(--accent)}
+.chips button,.preset{cursor:pointer;font:inherit;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 12px;font-size:.9rem}
+.chips button:hover{border-color:var(--accent)}
+.range-info{color:var(--muted);font-size:.9rem}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:860px){.groups{grid-template-columns:1fr}}
+.group h3{margin:0 0 8px;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.preset{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);
+  border-radius:10px;padding:7px 10px;margin-bottom:6px}
+.preset b{font-size:1rem}
+.preset span{display:block;font-size:.8rem;color:var(--muted)}
+.preset:hover{border-color:var(--accent)}
+.preset.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.custom{margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.sel-group{display:flex;align-items:center;gap:6px}
+.tag{font-weight:700;padding:1px 8px;border-radius:6px;font-size:.85rem}
+.tag.hole{background:var(--hole-soft);color:var(--hole)}
+.tag.shaft{background:var(--shaft-soft);color:var(--shaft)}
+.summary{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
+.fitname{font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+.badge{font-weight:700;padding:4px 12px;border-radius:999px;color:#fff}
+.badge.clear{background:var(--clear)} .badge.trans{background:var(--trans);color:#1c1c1c} .badge.inter{background:var(--inter)}
+.callout{font-variant-numeric:tabular-nums;background:var(--soft);border-radius:8px;padding:6px 10px;font-size:.95rem}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;white-space:nowrap}
+th{font-size:.82rem;color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+td .mm{display:block;font-size:.8rem;color:var(--muted)}
+.fitvals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.fv{background:var(--soft);border-radius:10px;padding:10px 12px}
+.fv .k{font-size:.82rem;color:var(--muted)}
+.fv .v{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.fv .v small{font-size:.85rem;color:var(--muted);font-weight:500}
+.viz{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:960px){.viz{grid-template-columns:1fr}}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--ink);font-family:inherit}
+svg .muted{fill:var(--muted)}
+.err{color:var(--inter);font-weight:600}
+.note{font-size:.82rem;color:var(--muted);margin-top:6px}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="in"><a class="brand" href="index.html">기계설계 도우미</a><a class="tab" href="index.html">홈</a><a class="tab on" href="tolerance.html">공차·끼워맞춤</a><a class="tab" href="bolt.html">볼트·렌치</a></div></nav>
+<header>
+  <h1>IT 공차 · 끼워맞춤 계산기</h1>
+  <p>지름(ϕ)을 입력하고 끼워맞춤을 고르면 구멍과 축의 치수 허용차를 계산해 그림으로 보여줍니다. (KS B 0401 / ISO 286, 500 mm 이하)</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. 기준 치수 입력</h2>
+    <div class="row">
+      <div class="dia-wrap">ϕ <input id="dia" type="number" min="0.1" max="500" step="any" value="25"> <span style="font-size:1rem;font-weight:500">mm</span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="range-info" id="rangeInfo" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 끼워맞춤 선택</h2>
+    <div class="groups" id="groups"></div>
+    <div class="custom">
+      <div class="row">
+        <strong style="font-size:.95rem">직접 조합</strong>
+        <div class="sel-group"><span class="tag hole">구멍</span><select id="hL"></select><select id="hG"></select></div>
+        <span>/</span>
+        <div class="sel-group"><span class="tag shaft">축</span><select id="sL"></select><select id="sG"></select></div>
+      </div>
+      <div class="note">구멍은 대문자, 축은 소문자 공차역 기호입니다. 숫자는 IT 공차 등급입니다.</div>
+    </div>
+  </section>
+
+  <section class="card" id="result"></section>
+
+  <section class="viz">
+    <div class="card"><h2>공차역 다이어그램</h2><div id="zoneSvg"></div>
+      <div class="note">0선(기준 치수) 기준 μm 단위. 파란 사선 = 구멍 공차역, 주황 = 축 공차역.</div></div>
+    <div class="card"><h2>조립 단면도</h2><div id="secSvg"></div>
+      <div class="note">※ 공차 크기는 보기 쉽도록 과장하여 표시했습니다.</div></div>
+  </section>
+</main>
+<footer>참고용 계산 도구입니다. 설계 확정 시에는 KS B 0401 / ISO 286-2 원표를 확인하세요.</footer>
+
+<script>
+// ---------- 치수 구간 ----------
+const FINE = [3,6,10,14,18,24,30,40,50,65,80,100,120,140,160,180,200,225,250,280,315,355,400,450,500];
+const F2M  = [0,1,2,3,3,4,4,5,5,6,6,7,7,8,8,8,9,9,9,10,10,11,11,12,12];
+const MAIN = [3,6,10,18,30,50,80,120,180,250,315,400,500];
+const M = a => F2M.map(i => a[i]);          // 13개 주구간 값 → 25개 세분구간으로 확장
+const N = null;
+
+function fineIdx(d){ if(!(d > 0) || d > 500) return -1; return FINE.findIndex(b => d <= b); }
+
+// ---------- IT 기본 공차 (μm) ----------
+const IT_TABLE = {
+  1:[0.8,1,1,1.2,1.5,1.5,2,2.5,3.5,4.5,6,7,8],
+  2:[1.2,1.5,1.5,2,2.5,2.5,3,4,5,7,8,9,10],
+  3:[2,2.5,2.5,3,4,4,5,6,8,10,12,13,15],
+  4:[3,4,4,5,6,7,8,10,12,14,16,18,20],
+  5:[4,5,6,8,9,11,13,15,18,20,23,25,27],
+  6:[6,8,9,11,13,16,19,22,25,29,32,36,40],
+  7:[10,12,15,18,21,25,30,35,40,46,52,57,63],
+  8:[14,18,22,27,33,39,46,54,63,72,81,89,97],
+  9:[25,30,36,43,52,62,74,87,100,115,130,140,155],
+  10:[40,48,58,70,84,100,120,140,160,185,210,230,250],
+  11:[60,75,90,110,130,160,190,220,250,290,320,360,400],
+  12:[100,120,150,180,210,250,300,350,400,460,520,570,630],
+  13:[140,180,220,270,330,390,460,540,630,720,810,890,970],
+  14:[250,300,360,430,520,620,740,870,1000,1150,1300,1400,1550],
+  15:[400,480,580,700,840,1000,1200,1400,1600,1850,2100,2300,2500],
+  16:[600,750,900,1100,1300,1600,1900,2200,2500,2900,3200,3600,4000],
+};
+const IT = (g, mi) => IT_TABLE[g][mi];
+
+// ---------- 축 기초 허용차 ----------
+// 위 치수허용차 es (a~g, 음수)
+const SHAFT_ES = {
+  a: [270,270,280,290,290,300,300,310,320,340,360,380,410,460,520,580,660,740,820,920,1050,1200,1350,1500,1650].map(v=>-v),
+  b: [140,140,150,150,150,160,160,170,180,190,200,220,240,260,280,310,340,380,420,480,540,600,680,760,840].map(v=>-v),
+  c: [60,70,80,95,95,110,110,120,130,140,150,170,180,200,210,230,240,260,280,300,330,360,400,440,480].map(v=>-v),
+  d: M([20,30,40,50,65,80,100,120,145,170,190,210,230]).map(v=>-v),
+  e: M([14,20,25,32,40,50,60,72,85,100,110,125,135]).map(v=>-v),
+  f: M([6,10,13,16,20,25,30,36,43,50,56,62,68]).map(v=>-v),
+  g: M([2,4,5,6,7,9,10,12,14,15,17,18,20]).map(v=>-v),
+  h: M([0,0,0,0,0,0,0,0,0,0,0,0,0]),
+};
+// 아래 치수허용차 ei (m~zc, 양수)
+const SHAFT_EI = {
+  m: M([2,4,6,7,8,9,11,13,15,17,20,21,23]),
+  n: M([4,8,10,12,15,17,20,23,27,31,34,37,40]),
+  p: M([6,12,15,18,22,26,32,37,43,50,56,62,68]),
+  r: [10,15,19,23,23,28,28,34,34,41,43,51,54,63,65,68,77,80,84,94,98,108,114,126,132],
+  s: [14,19,23,28,28,35,35,43,43,53,59,71,79,92,100,108,122,130,140,158,170,190,208,232,252],
+  t: [N,N,N,N,N,N,41,48,54,66,75,91,104,122,134,146,166,180,196,218,240,268,294,330,360],
+  u: [18,23,28,33,33,41,48,60,70,87,102,124,144,170,190,210,236,258,284,315,350,390,435,490,540],
+  v: [N,N,N,N,39,47,55,68,81,102,120,146,172,202,228,252,284,310,340,385,425,475,530,595,660],
+  x: [20,28,34,40,45,54,64,80,97,122,146,178,210,248,280,310,350,385,425,475,525,590,660,740,820],
+  y: [N,N,N,N,N,63,75,94,114,144,174,214,254,300,340,380,425,470,520,580,650,730,820,920,1000],
+  z: [26,35,42,50,60,73,88,112,136,172,210,258,310,365,415,465,520,575,640,710,790,900,1000,1100,1250],
+  za:[32,42,52,64,77,98,118,148,180,226,274,335,400,470,535,600,670,740,820,920,1000,1150,1300,1450,1600],
+  zb:[40,50,67,90,108,136,160,200,242,300,360,445,525,620,700,780,880,960,1050,1200,1300,1500,1650,1850,2100],
+  zc:[60,80,97,130,150,188,218,274,325,405,480,585,690,800,900,1000,1150,1250,1350,1550,1700,1900,2100,2400,2600],
+};
+const K_EI = [0,1,1,1,2,2,2,3,3,4,4,4,5];       // k (IT4~IT7), 주구간
+const J_SHAFT_EI = {                              // j 의 ei, 주구간
+  5:[-2,-2,-2,-3,-4,-5,-7,-9,-11,-13,-16,-18,-20],
+  6:[-2,-2,-2,-3,-4,-5,-7,-9,-11,-13,-16,-18,-20],
+  7:[-4,-4,-5,-6,-8,-10,-12,-15,-18,-21,-26,-28,-32],
+};
+const J_HOLE_ES = {                               // J 의 ES, 주구간
+  6:[2,5,5,6,8,10,13,16,18,22,25,29,33],
+  7:[4,6,8,10,12,14,18,22,26,30,36,39,43],
+  8:[6,10,12,15,20,24,28,34,41,47,55,60,66],
+};
+
+const SHAFT_LETTERS = ['a','b','c','d','e','f','g','h','j','js','k','m','n','p','r','s','t','u','v','x','y','z','za','zb','zc'];
+const HOLE_LETTERS  = SHAFT_LETTERS.map(s => s.toUpperCase());
+const GRADES = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+
+// 축: {up: es, lo: ei} (μm) 또는 {error}
+function shaftDev(L, G, d){
+  const fi = fineIdx(d); if(fi < 0) return {error:'지름 범위(0 초과 500 이하)를 벗어났습니다.'};
+  const mi = F2M[fi], it = IT(G, mi);
+  if(L === 'js') return {up: it/2, lo: -it/2, it};
+  if(SHAFT_ES[L]){ const es = SHAFT_ES[L][fi]; return {up: es, lo: es - it, it}; }
+  let ei;
+  if(L === 'j'){
+    if(!J_SHAFT_EI[G]) return {error:'축 j 는 IT5~IT7 만 정의됩니다. (js 사용 권장)'};
+    ei = J_SHAFT_EI[G][mi];
+  } else if(L === 'k'){
+    ei = (G >= 4 && G <= 7 && fi > 0) ? K_EI[mi] : 0;
+  } else {
+    ei = SHAFT_EI[L][fi];
+    if(ei == null) return {error:`축 ${L} 는 ϕ${d} 구간에서 규정되어 있지 않습니다.`};
+  }
+  return {up: ei + it, lo: ei, it};
+}
+
+// 구멍: {up: ES, lo: EI}
+function holeDev(L, G, d){
+  const fi = fineIdx(d); if(fi < 0) return {error:'지름 범위(0 초과 500 이하)를 벗어났습니다.'};
+  const mi = F2M[fi], it = IT(G, mi);
+  const l = L.toLowerCase();
+  if(l === 'js') return {up: it/2, lo: -it/2, it};
+  if(SHAFT_ES[l]){ const EI = -SHAFT_ES[l][fi]; return {up: EI + it, lo: EI, it}; }
+  // Δ = ITn − IT(n−1), 3 mm 이하는 0
+  const delta = (fi === 0 || G < 3) ? 0 : IT(G, mi) - IT(G - 1, mi);
+  let ES;
+  if(l === 'j'){
+    if(!J_HOLE_ES[G]) return {error:'구멍 J 는 IT6~IT8 만 정의됩니다. (JS 사용 권장)'};
+    ES = J_HOLE_ES[G][mi];
+  } else if(l === 'k'){
+    ES = (G <= 8 && fi > 0) ? -K_EI[mi] + delta : 0;
+  } else if(l === 'm'){
+    ES = -SHAFT_EI.m[fi] + (G <= 8 ? delta : 0);
+  } else if(l === 'n'){
+    ES = G <= 8 ? -SHAFT_EI.n[fi] + delta : (fi === 0 ? -4 : 0);
+  } else {
+    const ei = SHAFT_EI[l][fi];
+    if(ei == null) return {error:`구멍 ${L} 는 ϕ${d} 구간에서 규정되어 있지 않습니다.`};
+    ES = -ei + (G <= 7 ? delta : 0);
+  }
+  return {up: ES, lo: ES - it, it};
+}
+
+function analyzeFit(h, s){
+  const maxClear = h.up - s.lo;   // ES - ei
+  const minClear = h.lo - s.up;   // EI - es
+  let type = minClear >= 0 ? 'clear' : (maxClear <= 0 ? 'inter' : 'trans');
+  return {maxClear, minClear, type};
+}
+
+// ---------- 프리셋 ----------
+const PRESETS = {
+  clear: {name:'헐거운 끼워맞춤', items:[
+    ['H11','c11','큰 틈새 · 조립 쉬움, 정밀도 낮은 부품'],
+    ['H9','d9','느슨한 회전 · 고온·고속 축받이'],
+    ['H8','f7','보통 회전 · 윤활 미끄럼 베어링'],
+    ['H7','f7','회전 · 일반 기계 축'],
+    ['H7','g6','정밀 미끄럼 · 정밀 회전, 슬라이딩 핀'],
+    ['H7','h6','위치결정 헐거움 · 손 조립, 분해 쉬움'],
+  ]},
+  trans: {name:'중간 끼워맞춤', items:[
+    ['H7','js6','가벼운 중간 · 고무망치로 조립'],
+    ['H7','k6','위치결정 · 기어, 풀리, 베어링 내륜'],
+    ['H7','m6','약간 단단 · 분해 가능한 고정'],
+    ['H7','n6','단단한 중간 · 프레스 조립'],
+  ]},
+  inter: {name:'억지 끼워맞춤', items:[
+    ['H7','p6','가벼운 억지 · 위치결정 압입'],
+    ['H7','r6','보통 억지 · 토크 전달 압입'],
+    ['H7','s6','중간 억지 · 영구 결합, 수축 끼움'],
+    ['H7','u6','강한 억지 · 열박음'],
+  ]},
+};
+const TYPE_NAME = {clear:'헐거운 끼워맞춤', trans:'중간 끼워맞춤', inter:'억지 끼워맞춤'};
+const TYPE_COLOR = {clear:'var(--clear)', trans:'var(--trans)', inter:'var(--inter)'};
+
+// ---------- 상태 ----------
+const state = {d:25, hL:'H', hG:7, sL:'g', sG:6};
+const parse = code => { const m = code.match(/^([A-Za-z]+)(\d+)$/); return [m[1], +m[2]]; };
+
+// ---------- 포맷 ----------
+const um = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmtNum(Math.abs(v));
+function fmtNum(v){ return Number.isInteger(v) ? String(v) : String(+v.toFixed(1)); }
+function mmDev(v){ if(v === 0) return '0'; return (v > 0 ? '+' : '−') + (Math.abs(v)/1000).toFixed(Math.abs(v)%1 ? 4 : 3); }
+function mmSize(d, v){ const x = d + v/1000; return (+x.toFixed(4)).toFixed(Math.abs(v)%1 ? 4 : 3); }
+const dStr = d => String(+d);
+
+// ---------- UI 구성 ----------
+const $ = id => document.getElementById(id);
+function buildUI(){
+  [10,16,20,25,30,40,50,80,100,150,200].forEach(v => {
+    const b = document.createElement('button'); b.textContent = 'ϕ' + v;
+    b.onclick = () => { $('dia').value = v; state.d = v; render(); };
+    $('chips').appendChild(b);
+  });
+  const g = $('groups');
+  for(const [key, grp] of Object.entries(PRESETS)){
+    const div = document.createElement('div'); div.className = 'group';
+    div.innerHTML = `<h3><span class="dot" style="background:${TYPE_COLOR[key]}"></span>${grp.name}</h3>`;
+    grp.items.forEach(([h, s, desc]) => {
+      const b = document.createElement('button'); b.className = 'preset'; b.dataset.fit = h + '/' + s;
+      b.innerHTML = `<b>${h}/${s}</b><span>${desc}</span>`;
+      b.onclick = () => { [state.hL, state.hG] = parse(h); [state.sL, state.sG] = parse(s); syncSelects(); render(); };
+      div.appendChild(b);
+    });
+    g.appendChild(div);
+  }
+  const fill = (sel, arr, pre='') => arr.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = pre + v; sel.appendChild(o); });
+  fill($('hL'), HOLE_LETTERS); fill($('sL'), SHAFT_LETTERS);
+  fill($('hG'), GRADES, 'IT'); fill($('sG'), GRADES, 'IT');
+  $('hL').onchange = e => { state.hL = e.target.value; render(); };
+  $('sL').onchange = e => { state.sL = e.target.value; render(); };
+  $('hG').onchange = e => { state.hG = +e.target.value; render(); };
+  $('sG').onchange = e => { state.sG = +e.target.value; render(); };
+  $('dia').addEventListener('input', e => { state.d = parseFloat(e.target.value); render(); });
+  syncSelects();
+}
+function syncSelects(){ $('hL').value = state.hL; $('hG').value = state.hG; $('sL').value = state.sL; $('sG').value = state.sG; }
+
+function rangeText(d){
+  const fi = fineIdx(d); if(fi < 0) return '';
+  const mi = F2M[fi];
+  return mi === 0 ? '치수 구간: 3 mm 이하' : `치수 구간: ${MAIN[mi-1]} 초과 ~ ${MAIN[mi]} 이하 (mm)`;
+}
+
+// ---------- 렌더 ----------
+function render(){
+  const {d, hL, hG, sL, sG} = state;
+  const code = `${hL}${hG}/${sL}${sG}`;
+  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('active', b.dataset.fit === code));
+  $('rangeInfo').textContent = rangeText(d);
+  const res = $('result');
+  if(!(d > 0) || d > 500){
+    res.innerHTML = `<p class="err">지름은 0 초과 500 mm 이하로 입력하세요.</p>`;
+    $('zoneSvg').innerHTML = $('secSvg').innerHTML = ''; return;
+  }
+  const h = holeDev(hL, hG, d), s = shaftDev(sL, sG, d);
+  if(h.error || s.error){
+    res.innerHTML = `<p class="err">${h.error || s.error}</p>`;
+    $('zoneSvg').innerHTML = $('secSvg').innerHTML = ''; return;
+  }
+  const f = analyzeFit(h, s);
+  let fitBoxes;
+  if(f.type === 'clear') fitBoxes = [['최대 틈새', f.maxClear], ['최소 틈새', f.minClear]];
+  else if(f.type === 'inter') fitBoxes = [['최대 죔새', -f.minClear], ['최소 죔새', -f.maxClear]];
+  else fitBoxes = [['최대 틈새', f.maxClear], ['최대 죔새', -f.minClear]];
+  fitBoxes.push(['끼워맞춤 변동량 (구멍 IT + 축 IT)', h.it + s.it]);
+
+  const row = (name, tagCls, z, dev) => `<tr>
+    <td><span class="tag ${tagCls}">${name}</span> <b>ϕ${dStr(d)} ${z}</b></td>
+    <td>${um(dev.up)} μm<span class="mm">${mmDev(dev.up)} mm</span></td>
+    <td>${um(dev.lo)} μm<span class="mm">${mmDev(dev.lo)} mm</span></td>
+    <td><b>${mmSize(d, dev.up)}</b></td>
+    <td><b>${mmSize(d, dev.lo)}</b></td>
+    <td>${fmtNum(dev.it)} μm<span class="mm">IT${z.match(/\d+/)[0]}</span></td></tr>`;
+
+  res.innerHTML = `
+    <div class="summary">
+      <span class="fitname">ϕ${dStr(d)} ${hL}${hG}/${sL}${sG}</span>
+      <span class="badge ${f.type}">${TYPE_NAME[f.type]}</span>
+      <span class="callout">구멍 ϕ${dStr(d)} <sup>${mmDev(h.up)}</sup>/<sub>${mmDev(h.lo)}</sub> &nbsp;·&nbsp; 축 ϕ${dStr(d)} <sup>${mmDev(s.up)}</sup>/<sub>${mmDev(s.lo)}</sub></span>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>구분</th><th>위 치수허용차<br>(ES / es)</th><th>아래 치수허용차<br>(EI / ei)</th><th>최대 허용치수 (mm)</th><th>최소 허용치수 (mm)</th><th>공차 (IT)</th></tr></thead>
+      <tbody>${row('구멍','hole',hL+hG,h)}${row('축','shaft',sL+sG,s)}</tbody>
+    </table></div>
+    <div class="fitvals">${fitBoxes.map(([k,v]) =>
+      `<div class="fv"><div class="k">${k}</div><div class="v">${fmtNum(v)} μm <small>(${(v/1000).toFixed(v%1?4:3)} mm)</small></div></div>`).join('')}</div>`;
+
+  $('zoneSvg').innerHTML = zoneDiagram(h, s, f, hL+hG, sL+sG);
+  $('secSvg').innerHTML = sectionDiagram(d, h, s, f, hL+hG, sL+sG);
+}
+
+// ---------- 공차역 다이어그램 ----------
+function zoneDiagram(h, s, f, hz, sz){
+  const W = 640, H = 380, top = 40, bot = H - 40;
+  const vals = [0, h.up, h.lo, s.up, s.lo];
+  let vmax = Math.max(...vals), vmin = Math.min(...vals);
+  const span = Math.max(vmax - vmin, 1), pad = span * 0.18;
+  vmax += pad; vmin -= pad;
+  const y = v => top + (vmax - v) / (vmax - vmin) * (bot - top);
+  const hx = 110, sx = 250, bw = 110;
+  const ticks = niceTicks(vmin, vmax, 6);
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="공차역 다이어그램">
+  <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="8" height="8" fill="var(--hole-soft)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--hole)" stroke-width="2"/></pattern>
+    <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>`;
+  ticks.forEach(t => {
+    g += `<line x1="60" x2="${W-20}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/>
+      <text x="52" y="${y(t)+4}" text-anchor="end" font-size="11" class="muted">${t > 0 ? '+' : ''}${t}</text>`;
+  });
+  g += `<text x="14" y="${top-16}" font-size="11" class="muted">μm</text>`;
+  // 0선
+  g += `<line x1="60" x2="${W-20}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-width="2"/>
+    <text x="${W-8}" y="${y(0)-6}" text-anchor="end" font-size="12" font-weight="700">0선</text>`;
+  // 구멍
+  g += `<rect x="${hx}" y="${y(h.up)}" width="${bw}" height="${Math.max(y(h.lo)-y(h.up),1)}" fill="url(#hatch)" stroke="var(--hole)" stroke-width="2"/>
+    <text x="${hx+bw/2}" y="${y(h.up)-8}" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--hole)">구멍 ${hz}</text>
+    <text x="${hx-6}" y="${y(h.up)+4}" text-anchor="end" font-size="11" style="fill:var(--hole)">ES ${um(h.up)}</text>
+    <text x="${hx-6}" y="${y(h.lo)+4}" text-anchor="end" font-size="11" style="fill:var(--hole)">EI ${um(h.lo)}</text>`;
+  // 축
+  g += `<rect x="${sx}" y="${y(s.up)}" width="${bw}" height="${Math.max(y(s.lo)-y(s.up),1)}" fill="var(--shaft-soft)" stroke="var(--shaft)" stroke-width="2"/>
+    <text x="${sx+bw/2}" y="${y(s.lo)+18}" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--shaft)">축 ${sz}</text>
+    <text x="${sx+bw+6}" y="${y(s.up)+4}" font-size="11" style="fill:var(--shaft)">es ${um(s.up)}</text>
+    <text x="${sx+bw+6}" y="${y(s.lo)+4}" font-size="11" style="fill:var(--shaft)">ei ${um(s.lo)}</text>`;
+  // 틈새/죔새 화살표
+  const ax1 = 455, ax2 = 535;
+  const guide = (yy, x1) => `<line x1="${x1}" x2="${ax2+8}" y1="${yy}" y2="${yy}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+  g += guide(y(h.up), hx+bw) + guide(y(h.lo), hx+bw) + guide(y(s.up), sx+bw) + guide(y(s.lo), sx+bw);
+  const arrow = (x, v1, v2, label, val) => {
+    const y1 = y(v1), y2 = y(v2);
+    const col = val >= 0 ? 'var(--clear)' : 'var(--inter)';
+    const lab = (val >= 0 ? '틈새 ' : '죔새 ') + fmtNum(Math.abs(val));
+    return (Math.abs(y2 - y1) > 4 ? `<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="${col}" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>` : '')
+      + `<text x="${x+8}" y="${(y1+y2)/2+4}" font-size="11" font-weight="700" style="fill:${col}">${label} ${lab}</text>`;
+  };
+  g += arrow(ax1, h.lo, s.up, f.minClear >= 0 ? '최소' : '최대', f.minClear);
+  g += arrow(ax2, h.up, s.lo, f.maxClear >= 0 ? '최대' : '최소', f.maxClear);
+  return g + '</svg>';
+}
+function niceTicks(min, max, n){
+  const raw = (max - min) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,5,10].map(m => m * mag).find(s => s >= raw);
+  const out = []; for(let t = Math.ceil(min/step)*step; t <= max; t += step) out.push(+t.toFixed(6));
+  return out;
+}
+
+// ---------- 조립 단면도 ----------
+function sectionDiagram(d, h, s, f, hz, sz){
+  const W = 600, H = 380, cy = 190, R = 70;
+  const maxAbs = Math.max(1, Math.abs(h.up), Math.abs(h.lo), Math.abs(s.up), Math.abs(s.lo));
+  const k = 34 / maxAbs;                         // μm → px (과장)
+  const r = v => R + v * k;                       // 반경(px)
+  const hMid = (h.up + h.lo) / 2, sMid = (s.up + s.lo) / 2;
+  const rh = r(hMid), rs = r(sMid);
+  const hx1 = 140, hx2 = 380;                     // 하우징 폭
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="조립 단면도">
+  <defs><pattern id="hatch2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="9" height="9" fill="var(--metal)"/><line x1="0" y1="0" x2="0" y2="9" stroke="var(--metal-dark)" stroke-width="1.5"/></pattern>
+    <marker id="arr2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker></defs>`;
+  // 하우징 (구멍 뚫린 블록)
+  g += `<rect x="${hx1}" y="30" width="${hx2-hx1}" height="${cy-rh-30}" fill="url(#hatch2)" stroke="var(--hole)" stroke-width="2"/>
+        <rect x="${hx1}" y="${cy+rh}" width="${hx2-hx1}" height="${H-30-(cy+rh)}" fill="url(#hatch2)" stroke="var(--hole)" stroke-width="2"/>`;
+  // 축
+  g += `<rect x="50" y="${cy-rs}" width="390" height="${2*rs}" rx="4" fill="var(--shaft-soft)" stroke="var(--shaft)" stroke-width="2"/>`;
+  // 억지 영역 표시
+  if(rs > rh){
+    g += `<rect x="${hx1}" y="${cy-rs}" width="${hx2-hx1}" height="${rs-rh}" fill="var(--inter)" opacity=".55"/>
+          <rect x="${hx1}" y="${cy+rh}" width="${hx2-hx1}" height="${rs-rh}" fill="var(--inter)" opacity=".55"/>`;
+  }
+  // 공차 범위 밴드 (구멍: 파랑, 축: 주황)
+  const band = (x1, x2, v1, v2, col) =>
+    `<rect x="${x1}" y="${cy - r(v1)}" width="${x2-x1}" height="${Math.max((v1-v2)*k,1)}" fill="${col}" opacity=".35"/>
+     <rect x="${x1}" y="${cy + r(v2)}" width="${x2-x1}" height="${Math.max((v1-v2)*k,1)}" fill="${col}" opacity=".35"/>`;
+  g += band(hx1, hx2, h.up, h.lo, 'var(--hole)');
+  g += band(50, hx1, s.up, s.lo, 'var(--shaft)');
+  g += band(hx2, 440, s.up, s.lo, 'var(--shaft)');
+  // 중심선
+  g += `<line x1="40" x2="${W-40}" y1="${cy}" y2="${cy}" stroke="var(--muted)" stroke-dasharray="14 4 3 4"/>`;
+  // 치수선 - 구멍 (오른쪽)
+  const dx = 470;
+  g += `<line x1="${hx2}" x2="${dx+8}" y1="${cy-rh}" y2="${cy-rh}" stroke="var(--hole)" stroke-width="1"/>
+        <line x1="${hx2}" x2="${dx+8}" y1="${cy+rh}" y2="${cy+rh}" stroke="var(--hole)" stroke-width="1"/>
+        <line x1="${dx}" x2="${dx}" y1="${cy-rh}" y2="${cy+rh}" stroke="var(--hole)" stroke-width="1.5" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+        <text x="${dx+10}" y="${cy-30}" font-size="13" font-weight="700" style="fill:var(--hole)">ϕ${dStr(d)} ${hz}</text>
+        <text x="${dx+10}" y="${cy-12}" font-size="11" style="fill:var(--hole)">${mmDev(h.up)}</text>
+        <text x="${dx+10}" y="${cy+4}" font-size="11" style="fill:var(--hole)">${mmDev(h.lo)}</text>`;
+  // 치수선 - 축 (왼쪽)
+  const sxl = 80;
+  g += `<line x1="${sxl}" x2="${sxl}" y1="${cy-rs}" y2="${cy+rs}" stroke="var(--shaft)" stroke-width="1.5" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+        <text x="${sxl+8}" y="${cy+30}" font-size="13" font-weight="700" style="fill:var(--shaft)">ϕ${dStr(d)} ${sz}</text>
+        <text x="${sxl+8}" y="${cy+48}" font-size="11" style="fill:var(--shaft)">${mmDev(s.up)}</text>
+        <text x="${sxl+8}" y="${cy+64}" font-size="11" style="fill:var(--shaft)">${mmDev(s.lo)}</text>`;
+  // 범례/상태
+  const msg = {clear:'축과 구멍 사이에 항상 틈새가 있음', trans:'치수에 따라 틈새 또는 죔새 발생', inter:'항상 죔새 (붉은 영역 = 겹침)'}[f.type];
+  g += `<text x="${W/2}" y="20" text-anchor="middle" font-size="12" font-weight="700" style="fill:${TYPE_COLOR[f.type]}">${TYPE_NAME[f.type]} — ${msg}</text>
+        <text x="${hx1+6}" y="${H-12}" font-size="11" class="muted">하우징(구멍)</text>`;
+  return g + '</svg>';
+}
+
+// ---------- 자체 검증 (ISO 286-2 표 값) ----------
+function selfTest(){
+  const cases = [
+    [25,'H',7,[21,0]],[25,'g',6,[-7,-20]],[25,'k',6,[15,2]],[25,'p',6,[35,22]],[25,'j',6,[9,-4]],
+    [50,'H',7,[25,0]],[50,'f',7,[-25,-50]],[100,'s',6,[93,71]],[8,'K',7,[5,-10]],
+    [25,'N',7,[-7,-28]],[25,'M',7,[0,-21]],[25,'P',7,[-14,-35]],[40,'H',8,[39,0]],[40,'d',9,[-80,-142]],
+    [150,'r',6,[90,65]],[90,'S',7,[-58,-93]],[25,'K',6,[2,-11]],[25,'js',6,[6.5,-6.5]],[60,'u',6,[106,87]],
+  ];
+  let fail = 0;
+  cases.forEach(([d, L, G, exp]) => {
+    const r = L === L.toUpperCase() && L !== L.toLowerCase() ? holeDev(L, G, d) : shaftDev(L, G, d);
+    if(r.up !== exp[0] || r.lo !== exp[1]){ fail++; console.error('FAIL', d, L+G, r, exp); }
+  });
+  console.log(`[공차 자체검증] ${cases.length - fail}/${cases.length} 통과`);
+}
+
+buildUI(); render(); selfTest();
+</script>
+</body>
+</html>
