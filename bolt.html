@@ -64,10 +64,10 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:var(--muted);fon
 </style>
 </head>
 <body>
-<nav class="topnav"><div class="in"><a class="brand" href="index.html">기계설계 도우미</a><a class="tab" href="index.html">홈</a><a class="tab" href="tolerance.html">공차·끼워맞춤</a><a class="tab on" href="bolt.html">볼트·렌치</a></div></nav>
+<nav class="topnav"><div class="in"><a class="brand" href="index.html">기계설계 도우미</a><a class="tab" href="index.html">홈</a><a class="tab" href="tolerance.html">공차·끼워맞춤</a><a class="tab on" href="bolt.html">볼트·렌치</a><a class="tab" href="key.html">키·키홈</a></div></nav>
 <header>
   <h1>볼트 · 렌치 규격</h1>
-  <p>육각머리 · 육각렌치 · 접시머리 볼트의 종류와 호칭 크기를 고르면 머리 치수와 함께 맞는 렌치 크기, 렌치 치수를 보여줍니다. (M2 ~ M24, 보통 나사)</p>
+  <p>육각머리 · 육각렌치 · 접시머리 볼트의 종류와 호칭 크기를 고르면 머리 치수와 함께 맞는 렌치 크기, 렌치 치수, 볼트 구멍 · 탭 구멍 가공 치수를 보여줍니다. (M2 ~ M24, 보통 나사)</p>
 </header>
 
 <main>
@@ -114,6 +114,30 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 32px;color:var(--muted);fon
         <ul class="src" id="holeSrc"></ul>
       </div>
     </div>
+  </section>
+
+  <section class="card">
+    <h2 id="tapTitle">탭 구멍 (암나사) 가공</h2>
+    <div class="row" style="margin-top:0;margin-bottom:12px">
+      <span class="lbl">상대 재질</span>
+      <div class="seg" id="matSeg">
+        <button data-m="steel">강</button><button data-m="cast">주철</button><button data-m="alu">알루미늄 · 연질</button>
+      </div>
+      <span class="lbl">구멍</span>
+      <div class="seg" id="tapKindSeg">
+        <button data-k="blind">막힌 구멍</button><button data-k="thru">관통 구멍</button>
+      </div>
+    </div>
+    <div class="two">
+      <div id="tapSvg"></div>
+      <div>
+        <div class="hero" id="tapHero"></div>
+        <div class="kv" id="tapKv"></div>
+        <div class="note" id="tapNote"></div>
+        <ul class="src" id="tapSrc"></ul>
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top:14px"><table id="tapTbl"></table></div>
   </section>
 
   <section class="card">
@@ -180,6 +204,23 @@ const HEXKEY = {
   17: {smin:16.89,emin:19.09, l1:177,  l1L:262,  l1X:337,   l2:80},
   19: {smin:18.87,emin:21.32, l1:199,  l1L:null, l1X:null,  l2:89},
 };
+// 탭 구멍 (미터 보통 나사 암나사, 절삭 탭)
+const TAP = {
+  drill: [1.6,2.05,2.5,3.3,4.2,5,6.8,8.5,10.2,14,17.5,21],          // 탭 드릴 지름 (ISO 2306)
+  td1:   [112,125,140,180,200,236,265,300,335,375,450,500],          // 내경 공차 TD1, 6H (ISO 965-1, μm)
+};
+const d1min = i => D[i] - 1.082532*PITCH[i];                        // 암나사 내경 D1 기준 = D − 1.0825P (ISO 965-1, 6H 의 하한)
+const d1max = i => d1min(i) + TAP.td1[i]/1000;                      // D1 max, 6H (ISO 965-2)
+// 최소 체결 길이 Le = k·d (관용 경험값, 규격 아님)
+const TAP_MAT = {steel:{name:'강', k:1.0}, cast:{name:'주철', k:1.5}, alu:{name:'알루미늄 · 연질', k:2.0}};
+const up05 = v => Math.ceil(v*2 - 1e-9) / 2;                         // 0.5 mm 단위 올림
+function tapDims(i, mat){
+  const d = D[i], P = PITCH[i], Le = up05(TAP_MAT[mat].k * d);
+  const Lt = up05(Le + 2*P);      // 완전 나사 깊이 (볼트 끝 불완전나사부 여유 ≈ 2P, 관용)
+  const Ld = up05(Lt + 4*P);      // 드릴 깊이 (탭 모따기 불완전나사부 + 칩 여유 ≈ 4P, 관용)
+  return {Le, Lt, Ld};
+}
+
 // 콤비네이션 스패너 전체 길이 – 시판품 대략값 (제조사마다 다름)
 const SPANNER_LEN = {4:80, 5:90, 5.5:100, 7:110, 8:120, 10:140, 13:170, 16:200, 18:225, 24:290, 30:360, 36:430};
 const LENGTHS = [3,4,5,6,8,10,12,16,20,25,30,35,40,45,50,55,60,65,70,80,90,100,110,120,130,140,150,160,180,200];
@@ -257,6 +298,14 @@ const SRC = {
     ],
   },
 };
+const TAP_SRC = [
+  ['std', 'ISO 2306', '탭 드릴 지름 (미터 보통 나사, 절삭 탭)'],
+  ['std', 'ISO 965-1 / 965-2', '암나사 내경 D1 = D − 1.0825P (min) · 공차역 6H 의 D1 max'],
+  PITCH_SRC,
+  ['ref', '관용 경험값', '최소 체결 길이 Le — 강 1.0d · 주철 1.5d · 알루미늄/연질 2.0d (규격값 아님)'],
+  ['calc', '관용 경험식', '완전 나사 깊이 = Le + 2P · 드릴 깊이 = 완전 나사 깊이 + 4P (0.5 mm 단위 올림)'],
+  ['ref', '관용', '드릴 끝 각 118° · 입구 모따기 90° × ϕ(1.0 ~ 1.05)D'],
+];
 const SRC_TAG = {std:'규격', ref:'참고', calc:'계산'};
 function srcHtml(list){
   return '<li class="hd">적용 규격</li>' + list.map(([k, std, what]) =>
@@ -264,7 +313,7 @@ function srcHtml(list){
 }
 
 // ===================== 상태 =====================
-const state = {type:'hex', i:6, L:30};
+const state = {type:'hex', i:6, L:30, mat:'steel', tapKind:'blind'};
 const cskOk = i => CSK.dk[i] != null;   // 접시머리 규격 존재 여부 (M2 · M2.5 없음)
 const M3_IDX = SIZES.indexOf('M3');
 const $ = id => document.getElementById(id);
@@ -302,6 +351,8 @@ function buildUI(){
     if(state.type === 'csk' && !cskOk(state.i)) state.i = M3_IDX;
     fixLength(); render();
   });
+  document.querySelectorAll('#matSeg button').forEach(b => b.onclick = () => { state.mat = b.dataset.m; render(); });
+  document.querySelectorAll('#tapKindSeg button').forEach(b => b.onclick = () => { state.tapKind = b.dataset.k; render(); });
   $('lenSel').onchange = e => { state.L = +e.target.value; render(); };
 }
 function fixLength(){
@@ -368,8 +419,10 @@ function render(){
     hexKeyCard(CSK.s[i], `<b>${size}</b> 접시머리 볼트용`, []);
   }
   renderHole();
+  renderTap();
   renderTable();
   ['bolt', 'wr', 'hole', 'tbl'].forEach(sec => { $(sec + 'Src').innerHTML = srcHtml(SRC[sec][type]); });
+  $('tapSrc').innerHTML = srcHtml(TAP_SRC);
 }
 
 // 체결부 가공: 볼트 구멍 · 카운터보어 · 카운터싱크
@@ -413,6 +466,41 @@ function renderHole(){
     $('holeNote').innerHTML = '육각머리 볼트를 묻어야 할 때는 소켓 렌치가 들어가도록 카운터보어 지름을 <b>사용할 소켓의 외경 이상</b>으로 잡으세요 (소켓 외경은 제조사 카탈로그 확인). 머리를 묻을 일이 많으면 육각렌치 볼트가 유리합니다.';
     $('holeSvg').innerHTML = holeSvg(i, 'hex');
   }
+}
+// 탭 구멍: 탭 드릴 · 암나사 내경 · 나사/드릴 깊이
+function renderTap(){
+  const {type, i, mat, tapKind} = state, size = SIZES[i], d = D[i], P = PITCH[i];
+  const {Le, Lt, Ld} = tapDims(i, mat), dr = TAP.drill[i], blind = tapKind === 'blind';
+  const kv = items => items.map(([k, v, u='']) => `<div><div class="k">${k}</div><div class="v">${v}${u ? ` <small>${u}</small>` : ''}</div></div>`).join('');
+  document.querySelectorAll('#matSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === mat));
+  document.querySelectorAll('#tapKindSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === tapKind));
+  $('tapTitle').textContent = `탭 구멍 (암나사) 가공 — ${size}×${f(P)}`;
+  $('tapHero').innerHTML = `<span class="big">ϕ${f(dr)}</span><span class="desc">탭 드릴 지름 (ISO 2306)<br><b>${size}</b> 절삭 탭, 암나사 6H</span>`;
+  const chamf = `ϕ${f(d)} ~ ${f(+(1.05*d).toFixed(1))}`;
+  $('tapKv').innerHTML = kv([
+    ['탭 드릴 지름', 'ϕ' + f(dr), 'mm'], ['나사 피치 P', f(P), 'mm'],
+    ['내경 D1 (6H) min', f(+d1min(i).toFixed(3)), 'mm'], ['내경 D1 (6H) max', f(+d1max(i).toFixed(3)), 'mm'],
+    ['최소 체결 길이 Le', f(Le), `mm (${TAP_MAT[mat].k}d)`],
+    ...(blind ? [['완전 나사 깊이', f(Lt), 'mm'], ['드릴 깊이', f(Ld), 'mm'], ['드릴 끝 각', '118°', '']]
+              : [['최소 판 두께', f(Le), 'mm (= Le)']]),
+    ['입구 모따기 90°', chamf, 'mm'],
+  ]);
+  $('tapNote').innerHTML = (blind
+      ? `도면 지시 예: <b>${size}-6H 나사 깊이 ${f(Lt)}, 드릴 ϕ${f(dr)} 깊이 ${f(Ld)}</b>. `
+      : `도면 지시 예: <b>${size}-6H 관통</b> (드릴 ϕ${f(dr)}). 판 두께가 Le 보다 얇으면 너트를 쓰거나 판 재질·두께를 다시 검토하세요. `) +
+    `체결 길이와 깊이 여유는 관용 경험값이며, 볼트 길이는 나사 바닥에 닿지 않도록 <b>체결 길이 ≤ 볼트 물림 길이 &lt; 완전 나사 깊이</b> 로 고르세요. 전조 탭(롤 탭)은 드릴 지름이 더 크므로(대략 D − 0.5P) 공구 제조사 표를 따르세요.`;
+  $('tapSvg').innerHTML = tapSvg(i, Le, Lt, Ld, blind);
+
+  const head = ['호칭','피치 P','탭 드릴','내경 D1 (6H)',`체결 길이 Le (${TAP_MAT[mat].name})`,'완전 나사 깊이','드릴 깊이'];
+  $('tapTbl').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    SIZES.map((s, j) => { const t = tapDims(j, mat), off = type === 'csk' && !cskOk(j);
+      return `<tr data-i="${j}" class="${j === i ? 'sel' : ''}"${off ? ' title="접시머리 볼트(ISO 10642)는 M3 부터 규격이 있어 선택할 수 없습니다" style="cursor:default"' : ''}>` +
+        [s, f(PITCH[j]), `<td class="wr">ϕ${f(TAP.drill[j])}</td>`, `${f(+d1min(j).toFixed(3))} ~ ${f(+d1max(j).toFixed(3))}`, f(t.Le), f(t.Lt), f(t.Ld)]
+          .map(c => String(c).startsWith('<td') ? c : `<td>${c}</td>`).join('') + '</tr>'; }).join('') + '</tbody>';
+  $('tapTbl').querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => {
+    const j = +tr.dataset.i; if(state.type === 'csk' && !cskOk(j)) return;
+    state.i = j; fixLength(); render();
+  });
 }
 function hexKeyCard(s, desc, extra){
   const key = HEXKEY[s];
@@ -649,6 +737,60 @@ function holeSvg(i, type){
     g += dimH(cx - X(HEX.e[i]/2), cx + X(HEX.e[i]/2), y0 - headK*sc - 18, `e ${f(HEX.e[i])}`, y0 - headK*sc, y0 - headK*sc);
   }
   g += `<text x="${W/2}" y="${H - 8}" text-anchor="middle" font-size="11" class="mut">단면 (판 두께는 그림용 · 점선 = 볼트)</text>`;
+  return g + '</svg>';
+}
+// 탭 구멍 단면도: 판(해칭, 드릴 벽까지) + 암나사 바깥지름(가는 선) + 118° 드릴 끝
+function tapSvg(i, Le, Lt, Ld, blind){
+  const d = D[i], dr = TAP.drill[i], R = d/2, rd = dr/2, Rc = 1.05*R;
+  const cone = rd / Math.tan(59 * Math.PI/180);             // 118° 드릴 끝 원뿔 높이
+  const T = blind ? Ld + cone + 0.5*d : Le;                 // 판 두께 (그림용)
+  const Lth = blind ? Lt : T;                               // 나사가 깎인 깊이
+  const W = 600, H = 330, cx = 230, xL = 40, xR = 420;
+  const sc = Math.min(220 / T, 150 / d);
+  const y0 = 60, yB = y0 + T*sc;
+  const X = r => cx + r*sc, Xl = r => cx - r*sc, Y = y => y0 + y*sc;
+  const c0 = Rc - rd;                                      // 45° 모따기 깊이
+  let g = `<svg viewBox="0 0 ${W} ${H}">${DEFS}
+    <defs><pattern id="hatchT" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0,8 L8,0" stroke="var(--steel)" stroke-width=".7"/></pattern></defs>`;
+  let pts;
+  if(blind){
+    const right = [[Rc, 0], [rd, c0], [rd, Ld]];
+    pts = [`${xL},${y0}`, ...right.map(([r, y]) => `${Xl(r)},${Y(y)}`), `${cx},${Y(Ld + cone)}`,
+           ...right.slice().reverse().map(([r, y]) => `${X(r)},${Y(y)}`), `${xR},${y0}`, `${xR},${yB}`, `${xL},${yB}`];
+    const poly = pts.join(' ');
+    g += `<polygon points="${poly}" fill="var(--steel-soft)"/><polygon points="${poly}" fill="url(#hatchT)" stroke="var(--steel)" stroke-width="2"/>`;
+  } else {
+    [-1, 1].forEach(sd => {
+      const xr = r => cx + sd*r*sc, xo = cx + sd*(cx - xL);
+      const poly = [`${xo},${y0}`, `${xr(Rc)},${y0}`, `${xr(rd)},${Y(c0)}`, `${xr(rd)},${yB}`, `${xo},${yB}`].join(' ');
+      g += `<polygon points="${poly}" fill="var(--steel-soft)"/><polygon points="${poly}" fill="url(#hatchT)" stroke="var(--steel)" stroke-width="2"/>`;
+    });
+  }
+  // 암나사 바깥지름 (가는 실선) + 완전 나사 끝 (굵은 선)
+  const yc = Y(Math.min(c0 + 0.0, Lth));
+  g += `<line x1="${Xl(R)}" x2="${Xl(R)}" y1="${yc}" y2="${Y(Lth)}" stroke="var(--tool)" stroke-width="1"/>
+        <line x1="${X(R)}" x2="${X(R)}" y1="${yc}" y2="${Y(Lth)}" stroke="var(--tool)" stroke-width="1"/>`;
+  if(blind) g += `<line x1="${Xl(R)}" x2="${Xl(rd)}" y1="${Y(Lt)}" y2="${Y(Lt)}" stroke="var(--tool)" stroke-width="2"/>
+        <line x1="${X(rd)}" x2="${X(R)}" y1="${Y(Lt)}" y2="${Y(Lt)}" stroke="var(--tool)" stroke-width="2"/>`;
+  g += `<line x1="${cx}" x2="${cx}" y1="${y0 - 34}" y2="${yB + 12}" stroke="var(--muted)" stroke-dasharray="12 3 2 3" stroke-width=".8"/>`;
+  // 치수
+  const hot = t => `<tspan style="fill:var(--tool)">${t}</tspan>`;
+  const ext = (x1, y, x2) => `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width=".6"/>`;
+  g += dimH(Xl(R), X(R), y0 - 18, `${SIZES[i]}×${f(PITCH[i])}`, y0, y0);
+  if(blind){
+    const x1 = xR + 18, x2 = xR + 86;
+    g += ext(xR, y0, x2 + 4) + ext(X(R), Y(Lt), x1 + 4) + ext(X(rd), Y(Ld), x2 + 4);
+    g += dimV(x1, y0, Y(Lt), hot(`나사 ${f(Lt)}`));
+    g += dimV(x2, y0, Y(Ld), `드릴 ${f(Ld)}`);
+    const yDim = (Y(Lt) + Y(Ld)) / 2 + 6;
+    g += dimH(Xl(rd), X(rd), yDim, hot(`ϕ${f(dr)}`));
+    g += `<text x="${cx}" y="${Y(Ld + cone) + 18}" text-anchor="middle" font-size="11" class="mut">118°</text>`;
+  } else {
+    g += ext(xR, y0, xR + 22) + ext(xR, yB, xR + 22);
+    g += dimV(xR + 18, y0, yB, `Le ${f(Le)}`);
+    g += dimH(Xl(rd), X(rd), yB + 24, hot(`ϕ${f(dr)}`), yB, yB);
+  }
+  g += `<text x="${W/2}" y="${H - 8}" text-anchor="middle" font-size="11" class="mut">단면 (판 크기는 그림용 · 해칭 = 드릴 벽까지 · 주황 가는 선 = 암나사 바깥지름)</text>`;
   return g + '</svg>';
 }
 function hexKeySvg(s, key){
