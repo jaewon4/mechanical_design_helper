@@ -14,7 +14,7 @@ Open `index.html` directly in a browser (works from `file://`), or serve the fol
 
 ## Structure
 
-- `common.css`: shared design tokens (`--bg`, `--panel`, `--ink`, `--accent`, `--steel`, `--tool`, …) with a `prefers-color-scheme: dark` override, plus the sticky `.topnav`. Each page adds its own `<style>` block. `tolerance.html` defines extra fit-type colors (`--clear`, `--trans`, `--inter`) locally.
+- `common.css`: shared design tokens (`--bg`, `--panel`, `--ink`, `--accent`, `--steel`, `--tool`, …) with a `prefers-color-scheme: dark` override, plus the sticky `.topnav` (tabs wrap instead of scrolling; under 560 px the brand is hidden so all tabs fit on one row). Each page adds its own `<style>` block. `tolerance.html` defines extra fit-type colors (`--clear`, `--trans`, `--inter`) locally.
 - Each tool is a **self-contained page**: inline `<style>`, then the markup, then one inline `<script>` with data tables, `state`, `buildUI()`, `render()`, and SVG-string generator functions. There are no shared JS modules, so helpers like `$`, `dimH` and `dimV` are copied into each page.
 - **Adding a page:** add the `<nav class="topnav">` tab link to *every* page (each page has its own copy of the nav, with `class="tab on"` on its own tab), and add a card to the grid in `index.html`.
 
@@ -24,7 +24,7 @@ Open `index.html` directly in a browser (works from `file://`), or serve the fol
 - `shaftDev(L, G, d)` and `holeDev(L, G, d)` return `{up, lo, it}` or `{error}`. Hole deviations are derived from the shaft tables using the ISO 286 rules, including a Δ correction for some grades. `analyzeFit()` classifies a fit as clear/trans/inter. `PRESETS` lists the common fits by type.
 - Diagrams: `zoneDiagram()` (tolerance zones) and `sectionDiagram()` (cross-section).
 
-### bolt.html (볼트·렌치, M3–M24)
+### bolt.html (볼트·렌치, M2–M24)
 - Parallel arrays are indexed by size index `i` into `SIZES`/`D`/`PITCH`: `HEX` (ISO 4014/4017), `SOC` (ISO 4762), `CSK` (ISO 10642), and `CLEAR` (ISO 273 clearance holes). `HEXKEY` (ISO 2936) is keyed by across-flats size `s`. `SPANNER_LEN` holds approximate commercial values. `null` means "not specified", and `f()` shows it as `—`.
 - `state = {type:'hex'|'soc'|'csk', i, L}`. `validLengths()` and `fixLength()` keep `L` valid for the current size. The `*Thread()` functions compute the thread length `b`.
 - `render()` fills the bolt and wrench cards, then calls `renderHole()`, which fills the 체결부 가공 card: ISO 273 fine/medium/coarse holes from `CLEAR_F`/`CLEAR`/`CLEAR_C`, counterbore data for `soc`, and countersinking for `csk` (Dcs = `CSK.dk`, the theoretical max head diameter), and then `renderTable()`. `holeSvg(i, type)` draws the hole cross-section from a half-profile list of `[radius, depth]` points.
