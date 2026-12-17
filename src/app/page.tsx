@@ -1,5 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
-import { ToolLink } from "@/components/nav-link";
+import Link from "next/link";
 import { TOOLS, type Tool } from "@/lib/site";
 
 function ToolIcon({ icon }: { icon: Tool["icon"] }) {
@@ -41,9 +41,9 @@ export default function Home() {
       <p className="mt-2 mb-8 text-lg text-muted-foreground">설계할 때 자주 찾는 규격을 바로 계산하고 그림으로 확인하세요.</p>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map(t => (
-          <ToolLink
+          <Link
             key={t.href}
-            tool={t}
+            href={t.href}
             className="group flex items-center gap-5 rounded-2xl bg-card p-6 ring-1 ring-foreground/10 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/60"
           >
             <ToolIcon icon={t.icon} />
@@ -54,7 +54,7 @@ export default function Home() {
                 열기 <ArrowRightIcon className="size-4 transition group-hover:translate-x-0.5" />
               </span>
             </div>
-          </ToolLink>
+          </Link>
         ))}
       </div>
     </main>

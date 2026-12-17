@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TOOLS } from "@/lib/site";
-import { ToolLink } from "@/components/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
@@ -26,9 +25,9 @@ export function TopNav() {
           홈
         </Link>
         {TOOLS.map((t) => (
-          <ToolLink key={t.href} tool={t} className={cn(tab, pathname === t.href && on)}>
+          <Link key={t.href} href={t.href} className={cn(tab, pathname === t.href && on)}>
             {t.label}
-          </ToolLink>
+          </Link>
         ))}
         <div className="ml-auto">
           <ThemeToggle />

@@ -1,7 +1,7 @@
 "use client";
 
 import { dStr, mmDev, TYPE_COLOR, TYPE_NAME, type Dev, type Fit } from "@/lib/tolerance";
-import { useSvgId } from "./zone-diagram";
+import { useSvgId } from "@/components/drawing/svg";
 
 /** 조립 단면도: 하우징(구멍) + 축, 공차 크기는 과장해서 표시 */
 export function SectionDiagram({ d, h, s, f, hz, sz }: { d: number; h: Dev; s: Dev; f: Fit; hz: string; sz: string }) {

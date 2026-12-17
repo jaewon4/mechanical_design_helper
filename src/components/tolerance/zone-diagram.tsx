@@ -1,10 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useSvgId } from "@/components/drawing/svg";
 import { fmtNum, um, type Dev, type Fit } from "@/lib/tolerance";
-
-/** SVG url(#id) 에 쓸 수 있게 useId 값을 영숫자로 정리 */
-export const useSvgId = (prefix: string) => prefix + useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
 function niceTicks(min: number, max: number, n: number) {
   const raw = (max - min) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));

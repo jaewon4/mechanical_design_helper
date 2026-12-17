@@ -5,14 +5,12 @@
 export const BASE_PATH = "/mechanical_design_helper";
 
 export type Tool = {
-  /** 페이지 경로 (basePath 제외). legacy 페이지는 public/ 의 .html 파일 */
+  /** 페이지 경로 (basePath 제외) */
   href: string;
   label: string;
   title: string;
   desc: string;
   icon: "tolerance" | "bolt" | "key";
-  /** true 면 아직 Next.js 로 옮기지 않은 public/*.html 페이지 (일반 <a> 로 연결) */
-  legacy?: boolean;
 };
 
 export const TOOLS: Tool[] = [
@@ -24,19 +22,17 @@ export const TOOLS: Tool[] = [
     icon: "tolerance",
   },
   {
-    href: "/bolt.html",
+    href: "/bolt",
     label: "볼트·렌치",
     title: "볼트 · 렌치",
     desc: "육각머리 · 육각렌치 · 접시머리 볼트의 규격 치수, 맞는 렌치 크기와 렌치 치수, 볼트 구멍 · 탭 구멍 가공 치수를 보여줍니다.",
     icon: "bolt",
-    legacy: true,
   },
   {
-    href: "/key.html",
+    href: "/key",
     label: "키·키홈",
     title: "키 · 키홈",
     desc: "축 지름을 넣으면 평행 키 b×h, 축 · 보스 키홈 깊이와 끼워맞춤 공차(N9/JS9 등), 도면 치수, 강도 검토를 보여줍니다.",
     icon: "key",
-    legacy: true,
   },
 ];
