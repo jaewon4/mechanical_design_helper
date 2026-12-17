@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { f } from "@/lib/format";
 import {
   CLEAR, CLEAR_C, CLEAR_F, CSK, CSK_OFF_MSG, D, d1max, d1min, fixLength, HEX, HEXKEY, M3_IDX, PITCH, SIZES, sizeOff, SOC,
-  SPANNER_LEN, SRC, TAP, TAP_MAT, TAP_SRC, tapDims, thread, validLengths, type BoltType, type Mat,
+  SPANNER_HEAD, spannerLen, SRC, TAP, TAP_MAT, TAP_SRC, tapDims, thread, validLengths, type BoltType, type Mat,
 } from "@/lib/bolt";
 import { CskBoltSvg, HexBoltSvg, HexKeySvg, HoleSvg, SocBoltSvg, SpannerSvg, TapSvg } from "./drawings";
 
@@ -139,11 +139,12 @@ function WrenchCard({ type, i }: { type: BoltType; i: number }) {
   const size = SIZES[i];
   let hero: ReactNode, items: KvItem[], svg: ReactNode;
   if (type === "hex") {
-    const s = HEX.s[i];
+    const s = HEX.s[i], sh = SPANNER_HEAD[s];
     hero = <Hero big={`${f(s)} mm`}>스패너 · 소켓 렌치<br /><b>{size}</b> 육각머리 볼트용</Hero>;
     items = [
       ["렌치 호칭 (입 벌림)", f(s), "mm"], ["물리는 볼트 대각 e", f(HEX.e[i]), "mm"],
-      ["소켓", `${f(s)} mm`, "6각/12각"], ["콤비 스패너 길이", "≈ " + SPANNER_LEN[s], "mm (시판 참고)"],
+      ["소켓", `${f(s)} mm`, "6각/12각"], ["콤비 스패너 길이", spannerLen(s).map(f).join(" ~ "), "mm (시판 범위)"],
+      ["스패너 머리 폭 b1 (오픈 쪽)", f(sh.b1), "mm 이하"], ["스패너 링 외경 b2", f(sh.b2), "mm 이하"],
       ["참고 체결 토크", f(HEX.torque[i]), "N·m (8.8)"],
       ...(HEX.oldS[size] ? [["KS/JIS 구규격", f(HEX.oldS[size]), "mm 렌치"] as const] : []),
     ];

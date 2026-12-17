@@ -3,7 +3,7 @@
 // 볼트 · 렌치 · 체결부 · 탭 구멍 그림 (bolt.html 의 SVG 문자열 생성 함수를 JSX 로 옮김, 좌표 계산은 그대로)
 import type { ReactNode } from "react";
 import { ArrowMarker, CENTER, dimText, EXT, EXT_THIN, Hatch, hexPts, hot, makeDims, STEEL, TOOL, useSvgId } from "@/components/drawing/svg";
-import { CLEAR, CSK, D, HEX, PITCH, SIZES, SOC, SPANNER_LEN, TAP, type BoltType, type HexKey, type Thread } from "@/lib/bolt";
+import { CLEAR, CSK, D, HEX, PITCH, SIZES, SOC, SPANNER_HEAD, spannerLen, TAP, type BoltType, type HexKey, type Thread } from "@/lib/bolt";
 import { f } from "@/lib/format";
 
 const W = 620, H = 270, CY = 140;
@@ -124,38 +124,59 @@ export function CskBoltSvg({ i, L, th }: { i: number; L: number; th: Thread }) {
   );
 }
 
-/** 스패너 머리(왼쪽으로 열린 입)가 볼트 육각의 두 맞변을 물고 있는 개략도 */
+/** 콤비네이션 스패너 개략도: 왼쪽 오픈 쪽(입)이 볼트 육각의 두 맞변을 물고, 오른쪽은 링(12각) 쪽.
+ *  머리 외형 b1 · b2 는 ISO 3318 최댓값으로 그린다. */
 export function SpannerSvg({ s, e, size }: { s: number; e: number; size: string }) {
-  const ar = useSvgId("ar"), jaw = useSvgId("jaw"), { dimH } = makeDims(ar);
-  const cx = 150, cy = 120, sc = 66 / s;
-  const hs = s/2*sc, R = e/2*sc, headR = 1.2*s*sc, hw = 0.32*s*sc, hx2 = 600;
-  const len = SPANNER_LEN[s];
+  const ar = useSvgId("ar"), jaw = useSvgId("jaw"), { dimH, dimV } = makeDims(ar);
+  const { b1, b2 } = SPANNER_HEAD[s], len = spannerLen(s).map(f).join(" ~ ");
+  const cx = 190, cy = 120, sc = 150 / b1;                  // 오픈 쪽 머리 폭 b1 = 150 px
+  const hs = s/2*sc, R = e/2*sc, headR = b1/2*sc, hw = 0.32*s*sc;
+  const r2 = b2/2*sc, xe = 600, xr = xe - r2;               // 링 쪽 중심 · 오른쪽 끝
+  const xj = xr - Math.sqrt(r2*r2 - hw*hw);                 // 손잡이가 링 바깥 원과 만나는 x
+  const xl = cx - Math.sqrt(headR*headR - hs*hs);           // 입 끝(왼쪽 끝)
+  const xb = cx - R - 90;                                   // b1 치수선 (s 글자 왼쪽)
+  // 링 안쪽 12각: 맞변 s 인 육각 두 개를 30° 돌려 겹친 꼴 (꼭짓점 a/cos30°, 오목점 a/cos15°)
+  const a = hs, star = Array.from({ length: 24 }, (_, k) => {
+    const ang = k * Math.PI / 12, r = k % 2 ? a / Math.cos(Math.PI/12) : a / Math.cos(Math.PI/6);
+    return `${(xr + r*Math.cos(ang)).toFixed(2)},${(cy + r*Math.sin(ang)).toFixed(2)}`;
+  }).join(" ");
   return (
-    <Svg label={`${f(s)} mm 스패너 그림`}>
+    <Svg label={`${f(s)} mm 콤비네이션 스패너 그림`}>
       <defs>
         <ArrowMarker id={ar} />
         <mask id={jaw}>
           <rect x={0} y={0} width={W} height={H} fill="#fff" />
           <rect x={0} y={cy-hs} width={cx + R*0.5} height={2*hs} fill="#000" />
           <circle cx={cx + R*0.5} cy={cy} r={hs*0.98} fill="#000" />
+          <polygon points={star} fill="#000" />
         </mask>
       </defs>
       <g mask={`url(#${jaw})`}>
         <path
-          d={`M${cx},${cy-headR} A${headR},${headR} 0 0 1 ${cx + headR*0.95},${cy - hw} L${hx2-hw},${cy-hw} A${hw},${hw} 0 0 1 ${hx2-hw},${cy+hw}
+          d={`M${cx},${cy-headR} A${headR},${headR} 0 0 1 ${cx + headR*0.95},${cy - hw} L${xj},${cy-hw} A${r2},${r2} 0 1 1 ${xj},${cy+hw}
             L${cx + headR*0.95},${cy + hw} A${headR},${headR} 0 1 1 ${cx},${cy-headR} Z`}
           {...TOOL}
         />
       </g>
+      <polygon points={star} fill="none" stroke="var(--tool)" strokeWidth={1.2} />
       <polygon points={hexPts(cx, cy, R, 0)} {...STEEL} />
       <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fontWeight={700}>{size}</text>
+      {/* 입 벌림 s */}
       <line x1={cx - R - 34} x2={cx - R*0.5} y1={cy-hs} y2={cy-hs} {...EXT} />
       <line x1={cx - R - 34} x2={cx - R*0.5} y1={cy+hs} y2={cy+hs} {...EXT} />
       <line x1={cx - R - 26} x2={cx - R - 26} y1={cy-hs} y2={cy+hs} stroke="var(--muted-foreground)" markerStart={`url(#${ar})`} markerEnd={`url(#${ar})`} />
       <text x={cx - R - 32} y={cy + 5} textAnchor="end" fontSize={13} fontWeight={800} style={{ fill: "var(--tool)" }}>{dimText("s", f(s))}</text>
-      <text x={(cx + hx2)/2 + 30} y={cy + 5} textAnchor="middle" fontSize={13} fontWeight={700}>{f(s)} mm 스패너</text>
-      {dimH(cx, hx2, H - 30, `전체 길이 ≈ ${len} mm (시판 참고)`, cy + headR, cy + hw)}
+      {/* 오픈 쪽 머리 폭 b1 */}
+      <line x1={xb - 4} x2={cx} y1={cy-headR} y2={cy-headR} {...EXT} />
+      <line x1={xb - 4} x2={cx} y1={cy+headR} y2={cy+headR} {...EXT} />
+      {dimV(xb, cy - headR, cy + headR, dimText("b1", f(b1)), -1)}
+      {/* 링 쪽 외경 b2 */}
+      {dimH(xr - r2, xr + r2, cy - r2 - 16, dimText("b2", f(b2)), cy, cy)}
+      <text x={(cx + headR + xr - r2)/2} y={cy - hw - 8} textAnchor="middle" fontSize={13} fontWeight={700}>{f(s)} mm 콤비네이션 스패너</text>
+      {dimH(xl, xe, H - 30, `전체 길이 ${len} mm (시판 범위)`, cy + hs, cy)}
       <text x={cx} y={cy - headR - 10} textAnchor="middle" fontSize={11} className="muted">입 벌림 = 볼트 맞변거리 s</text>
+      {caption(cx, cy + headR + 16, "오픈 쪽")}
+      {caption(xr, cy + r2 + 18, "링 쪽")}
     </Svg>
   );
 }

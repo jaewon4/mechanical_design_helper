@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CLEAR, CLEAR_C, CLEAR_F, CSK, D, d1max, d1min, fixLength, HEX, HEXKEY, hexThread, cskThread, PITCH,
-  SIZES, SOC, socThread, SPANNER_LEN, TAP, tapDims, validLengths,
+  SIZES, SOC, socThread, SPANNER_HEAD, SPANNER_MAKERS, spannerLen, TAP, tapDims, validLengths,
 } from "./bolt";
 
 const idx = (s: string) => SIZES.indexOf(s);
@@ -21,7 +21,23 @@ describe("볼트 데이터 일관성", () => {
   it("렌치 크기마다 육각렌치 · 스패너 데이터가 있다", () => {
     for (const s of SOC.s) expect(HEXKEY[s]).toBeDefined();
     for (const s of CSK.s) if (s != null) expect(HEXKEY[s]).toBeDefined();
-    for (const s of HEX.s) expect(SPANNER_LEN[s]).toBeDefined();
+    for (const s of HEX.s) {
+      const [lo, hi] = spannerLen(s);
+      expect(Number.isFinite(lo) && lo <= hi).toBe(true);
+    }
+    for (const s of [...HEX.s, ...Object.values(HEX.oldS)]) expect(SPANNER_HEAD[s]).toBeDefined();
+  });
+  it("제조사별 스패너 길이는 크기가 커질수록 길어진다", () => {
+    for (const m of SPANNER_MAKERS) {
+      const v = HEX.s.map(s => m.len[s]).filter(x => x != null);
+      for (let k = 1; k < v.length; k++) expect(v[k]).toBeGreaterThanOrEqual(v[k-1]);
+    }
+  });
+  it("스패너 머리 외형은 ISO 3318 근사식 b1 ≈ 2.1s + 7, b2 ≈ 1.5s + 2 를 따른다", () => {
+    for (const [s, {b1, b2}] of Object.entries(SPANNER_HEAD)) {
+      expect(Math.abs(b1 - (2.1*+s + 7))).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(b2 - (1.5*+s + 2))).toBeLessThanOrEqual(1.5);
+    }
   });
   it("탭 드릴은 암나사 내경 D1 범위 안 (6H)", () => {
     SIZES.forEach((_, i) => {

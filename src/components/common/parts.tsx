@@ -9,7 +9,7 @@ import { SRC_TAG, type Src, type SrcKind } from "@/lib/source";
  */
 const SYMS = new Set([
   "b", "h", "L", "l", "s", "r", "t", "d", "e", "k", "P", "D", "H", "T", "p", "τ",
-  "t1", "t2", "l1", "l2", "d1", "D1", "dk", "Dcs", "Le", "hc", "τa", "pa",
+  "t1", "t2", "l1", "l2", "b1", "b2", "d1", "D1", "dk", "Dcs", "Le", "hc", "τa", "pa",
 ]);
 // 앞뒤가 영문 · 한글 · 숫자가 아닌 낱말만 (6H 의 H, min 같은 낱말은 건드리지 않음).
 // 다만 d · P 는 계수가 붙어도 기호다 (2d, 1.5d, 0.5P)

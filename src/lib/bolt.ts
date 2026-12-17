@@ -76,8 +76,29 @@ export function tapDims(i: number, mat: Mat) {
   return {Le, Lt, Ld};
 }
 
-// 콤비네이션 스패너 전체 길이 – 시판품 대략값 (제조사마다 다름)
-export const SPANNER_LEN: Record<number, number> = {4:80, 5:90, 5.5:100, 7:110, 8:120, 10:140, 13:170, 16:200, 18:225, 24:290, 30:360, 36:430};
+// 콤비네이션 스패너 전체 길이 (mm) – 시판품 카탈로그 값 (규격값 아님, 2026-12 조사). 없는 크기는 그 계열에 없음
+export const SPANNER_MAKERS: {name: string; len: Record<number, number>}[] = [
+  // GEDORE No. 7 (DIN 3113 A) — 유통사(Toolteam · Fabory · Hoffmann · Klium)에 실린 GEDORE 품번 자료
+  {name:'GEDORE 7', len:{4:85, 5:92, 5.5:92, 7:110, 8:120, 10:140, 13:170, 16:200, 18:220, 24:282, 30:340, 36:460}},
+  // STAHLWILLE OPEN-BOX 13 (stahlwille.com), 4 · 5 mm 는 소형 계열 OPEN-BOX 16
+  {name:'STAHLWILLE 13', len:{4:85, 5:95, 5.5:100, 7:110, 8:115, 10:125, 13:160, 16:180, 18:200, 24:280, 30:330, 36:460}},
+  // HAZET 600N (hazet.de "Dimension"), 5.5 mm 부터
+  {name:'HAZET 600N', len:{5.5:105, 7:118.5, 8:130, 10:154.5, 13:193, 16:230.5, 18:255, 24:328, 30:405.5, 36:460}},
+  // KTC MS2 (ktc.jp 카탈로그 L)
+  {name:'KTC MS2', len:{4:80, 5:90, 5.5:96, 7:111, 8:126, 10:151, 13:188, 16:215, 18:241, 24:337, 30:446, 36:501}},
+];
+/** 맞변거리 s 의 시판 콤비네이션 스패너 길이 범위 [최소, 최대] (mm) */
+export function spannerLen(s: number): [number, number] {
+  const v = SPANNER_MAKERS.map(m => m.len[s]).filter((x): x is number => x != null);
+  return [Math.min(...v), Math.max(...v)];
+}
+// 스패너 머리 최대 외형 (ISO 3318:2016 Table 1, 맞변거리 s 로 찾음, mm, 최댓값)
+// b1 = 오픈 쪽 머리 폭, b2 = 링(박스) 쪽 머리 외경. 양구 · 링 · 콤비네이션 스패너 공통
+export const SPANNER_HEAD: Record<number, {b1: number; b2: number}> = {
+  4:{b1:15, b2:8}, 5:{b1:18, b2:10}, 5.5:{b1:19, b2:10.5}, 7:{b1:22, b2:12.5}, 8:{b1:24, b2:14},
+  10:{b1:28, b2:17}, 13:{b1:34, b2:21.5}, 16:{b1:41, b2:26}, 17:{b1:42, b2:27}, 18:{b1:45, b2:29},
+  19:{b1:47, b2:31}, 24:{b1:57, b2:38}, 30:{b1:70, b2:47}, 36:{b1:83, b2:56},
+};
 export const LENGTHS = [3,4,5,6,8,10,12,16,20,25,30,35,40,45,50,55,60,65,70,80,90,100,110,120,130,140,150,160,180,200];
 
 // ===================== 적용 규격 (섹션별) =====================
@@ -107,7 +128,8 @@ export const SRC: Record<'bolt'|'wr'|'hole'|'tbl', Record<BoltType, Src[]>> = {
     hex: [
       ['std', 'ISO 4014 / 4017', '렌치 호칭 = 볼트 맞변거리 s, 물리는 대각 e(min)'],
       ['ref', 'KS / JIS 구규격', 'M10 = 17 mm, M12 = 19 mm 맞변거리'],
-      ['ref', '시판품 대략값', '콤비네이션 스패너 전체 길이 (제조사마다 다름, 규격값 아님)'],
+      ['std', 'ISO 3318:2016', '스패너 머리 최대 외형 — 오픈 쪽 머리 폭 b1 · 링 쪽 외경 b2 (양구 · 링 · 콤비네이션 스패너)'],
+      ['ref', '시판품 카탈로그', '콤비네이션 스패너 전체 길이 — GEDORE 7 · STAHLWILLE 13 · HAZET 600N · KTC MS2 의 최소 ~ 최대 (규격값 아님)'],
       ['ref', '일반 참고표', '체결 토크 — 강도 구분 8.8, 마찰계수 μ ≈ 0.12 (규격값 아님)'],
     ],
     soc: [
