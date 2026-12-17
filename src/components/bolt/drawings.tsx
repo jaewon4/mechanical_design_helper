@@ -2,7 +2,7 @@
 
 // 볼트 · 렌치 · 체결부 · 탭 구멍 그림 (bolt.html 의 SVG 문자열 생성 함수를 JSX 로 옮김, 좌표 계산은 그대로)
 import type { ReactNode } from "react";
-import { ArrowMarker, CENTER, EXT, EXT_THIN, Hatch, hexPts, hot, makeDims, STEEL, TOOL, useSvgId } from "@/components/drawing/svg";
+import { ArrowMarker, CENTER, dimText, EXT, EXT_THIN, Hatch, hexPts, hot, makeDims, STEEL, TOOL, useSvgId } from "@/components/drawing/svg";
 import { CLEAR, CSK, D, HEX, PITCH, SIZES, SOC, SPANNER_LEN, TAP, type BoltType, type HexKey, type Thread } from "@/lib/bolt";
 import { f } from "@/lib/format";
 
@@ -12,7 +12,7 @@ function Svg({ w = W, h = H, label, children }: { w?: number; h?: number; label:
   return <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="drawing">{children}</svg>;
 }
 const caption = (x: number, y: number, text: string) => (
-  <text x={x} y={y} textAnchor="middle" fontSize={11} className="muted">{text}</text>
+  <text x={x} y={y} textAnchor="middle" fontSize={12} className="muted">{text}</text>
 );
 
 /** 볼트 나사부 (측면): 몸통 + 끝 모따기 + 골지름 가는 선 + 나사 끝 선 */
@@ -29,14 +29,14 @@ function shaft(x0: number, xEnd: number, cy: number, d: number, P: number, thLen
 }
 /** 육각구멍 머리 정면도 (육각렌치 · 접시머리 볼트 공통) */
 function socketFace(dimH: ReturnType<typeof makeDims>["dimH"], dimV: ReturnType<typeof makeDims>["dimV"], dk: number, s: number, ring: boolean) {
-  const vx = 520, R = 58, rs = R * s / dk, cy = CY;
+  const vx = 495, R = 58, rs = R * s / dk, cy = CY;   // 오른쪽 s 치수 글자가 들어가도록 왼쪽으로
   return (
     <>
       <circle cx={vx} cy={cy} r={R} {...STEEL} />
       {ring && <circle cx={vx} cy={cy} r={R-4} fill="none" stroke="var(--steel)" strokeWidth={0.8} />}
       <polygon points={hexPts(vx, cy, rs / Math.cos(Math.PI/6), 0)} fill="var(--card)" stroke="var(--steel)" strokeWidth={2} />
-      {dimH(vx - R, vx + R, cy - R - 16, `dk ${f(dk)}`, cy, cy)}
-      {dimV(vx + R + 14, cy - rs, cy + rs, `s ${f(s)}`)}
+      {dimH(vx - R, vx + R, cy - R - 16, dimText("dk", f(dk)), cy, cy)}
+      {dimV(vx + R + 14, cy - rs, cy + rs, dimText("s", f(s)))}
       <line x1={vx} x2={vx+R+18} y1={cy-rs} y2={cy-rs} {...EXT} />
       <line x1={vx} x2={vx+R+18} y1={cy+rs} y2={cy+rs} {...EXT} />
       {caption(vx, H-12, "머리 정면 (육각구멍)")}
@@ -47,9 +47,9 @@ function socketFace(dimH: ReturnType<typeof makeDims>["dimH"], dimV: ReturnType<
 export function HexBoltSvg({ i, L, th }: { i: number; L: number; th: Thread }) {
   const ar = useSvgId("ar"), { dimH, dimV } = makeDims(ar);
   const d = D[i], s = HEX.s[i], k = HEX.k[i], e = HEX.e[i], cy = CY;
-  const sc = Math.min(330 / (L + k), 130 / e);
+  const sc = Math.min(315 / (L + k), 130 / e);
   const x0 = 40, xh = x0 + k*sc, xe = xh + L*sc, he = e/2*sc;
-  const vx = 520, R = 55, rs = R * s / e;
+  const vx = 495, R = 55, rs = R * s / e;   // s 치수는 오른쪽 (왼쪽은 볼트 호칭 글자와 겹침)
   return (
     <Svg label={`육각머리 볼트 ${SIZES[i]}×${L} 그림`}>
       <defs><ArrowMarker id={ar} /></defs>
@@ -58,17 +58,17 @@ export function HexBoltSvg({ i, L, th }: { i: number; L: number; th: Thread }) {
       <line x1={x0} x2={xh} y1={cy-he/2} y2={cy-he/2} stroke="var(--steel)" />
       <line x1={x0} x2={xh} y1={cy+he/2} y2={cy+he/2} stroke="var(--steel)" />
       {shaft(xh, xe, cy, d, PITCH[i], th.b, sc)}
-      {dimH(xh, xe, cy - he - 22, `L ${L}`, cy - d/2*sc, cy - d/2*sc)}
-      {dimH(x0, xh, cy + he + 24, `k ${f(k)}`, cy + he, cy + he)}
-      {!th.full && dimH(xe - th.b*sc, xe, cy + d/2*sc + 26, `b ${f(th.b)}`, cy + d/2*sc, cy + d/2*sc)}
+      {dimH(xh, xe, cy - he - 22, dimText("L", L), cy - d/2*sc, cy - d/2*sc)}
+      {dimH(x0, xh, cy + he + 24, dimText("k", f(k)), cy + he, cy + he)}
+      {!th.full && dimH(xe - th.b*sc, xe, cy + d/2*sc + 26, dimText("b", f(th.b)), cy + d/2*sc, cy + d/2*sc)}
       {dimV(xe + 18, cy - d/2*sc, cy + d/2*sc, SIZES[i])}
       {/* 머리 정면도 */}
       <polygon points={hexPts(vx, cy, R, 0)} {...STEEL} />
       <circle cx={vx} cy={cy} r={R*d/e} fill="none" stroke="var(--steel)" strokeDasharray="4 3" />
-      {dimV(vx - R - 14, cy - rs, cy + rs, `s ${f(s)}`, -1)}
-      <line x1={vx-R-18} x2={vx} y1={cy-rs} y2={cy-rs} {...EXT} />
-      <line x1={vx-R-18} x2={vx} y1={cy+rs} y2={cy+rs} {...EXT} />
-      {dimH(vx - R, vx + R, cy - R - 16, `e ${f(e)}`, cy, cy)}
+      {dimV(vx + R + 14, cy - rs, cy + rs, dimText("s", f(s)))}
+      <line x1={vx} x2={vx+R+18} y1={cy-rs} y2={cy-rs} {...EXT} />
+      <line x1={vx} x2={vx+R+18} y1={cy+rs} y2={cy+rs} {...EXT} />
+      {dimH(vx - R, vx + R, cy - R - 16, dimText("e", f(e)), cy, cy)}
       {caption(vx, H-12, "머리 정면")}
       {caption((x0+xe)/2, H-12, "측면")}
     </Svg>
@@ -88,10 +88,10 @@ export function SocBoltSvg({ i, L, th }: { i: number; L: number; th: Thread }) {
       <path d={`M${x0+ch},${cy-rk} L${xh},${cy-rk} L${xh},${cy+rk} L${x0+ch},${cy+rk} L${x0},${cy+rk-ch} L${x0},${cy-rk+ch} Z`} {...STEEL} />
       {shaft(xh, xe, cy, d, PITCH[i], th.b, sc)}
       <rect x={x0} y={cy-sh} width={t*sc} height={2*sh} fill="var(--card)" stroke="var(--steel)" strokeDasharray="3 2" />
-      {dimH(xh, xe, cy - rk - 22, `L ${L}`, cy - r, cy - r)}
-      {dimH(x0, xh, cy + rk + 24, `k ${f(k)}`, cy + rk, cy + rk)}
-      {!th.full && dimH(xe - th.b*sc, xe, cy + r + 26, `b ${f(th.b)}`, cy + r, cy + r)}
-      {dimV(x0 - 18, cy - rk, cy + rk, "dk", -1)}
+      {dimH(xh, xe, cy - rk - 22, dimText("L", L), cy - r, cy - r)}
+      {dimH(x0, xh, cy + rk + 24, dimText("k", f(k)), cy + rk, cy + rk)}
+      {!th.full && dimH(xe - th.b*sc, xe, cy + r + 26, dimText("b", f(th.b)), cy + r, cy + r)}
+      {dimV(x0 - 18, cy - rk, cy + rk, dimText("dk"), -1)}
       {dimV(xe + 18, cy - r, cy + r, SIZES[i])}
       {socketFace(dimH, dimV, dk, s, true)}
       {caption((x0+xe)/2, H-12, "측면")}
@@ -112,10 +112,10 @@ export function CskBoltSvg({ i, L, th }: { i: number; L: number; th: Thread }) {
       {shaft(xh - 1, xe, cy, d, PITCH[i], th.b, sc)}
       <path d={`M${x0},${cy-rk} L${xh},${cy-r} L${xh},${cy+r} L${x0},${cy+rk} Z`} {...STEEL} />
       <rect x={x0} y={cy-sh} width={tD} height={2*sh} fill="var(--card)" stroke="var(--steel)" strokeDasharray="3 2" />
-      {dimH(x0, xe, cy - rk - 22, `L ${L}`, cy - rk, cy - r)}
-      {dimH(x0, xh, cy + rk + 24, `k ${f(k)}`, cy + rk, cy + r)}
-      {!th.full && dimH(xe - th.b*sc, xe, cy + r + 26, `b ${f(th.b)}`, cy + r, cy + r)}
-      {dimV(x0 - 18, cy - rk, cy + rk, "dk", -1)}
+      {dimH(x0, xe, cy - rk - 22, dimText("L", L), cy - rk, cy - r)}
+      {dimH(x0, xh, cy + rk + 24, dimText("k", f(k)), cy + rk, cy + r)}
+      {!th.full && dimH(xe - th.b*sc, xe, cy + r + 26, dimText("b", f(th.b)), cy + r, cy + r)}
+      {dimV(x0 - 18, cy - rk, cy + rk, dimText("dk"), -1)}
       <text x={x0 + k*sc/2 + 18} y={cy - rk + 4} fontSize={11} className="muted">90°</text>
       {dimV(xe + 18, cy - r, cy + r, SIZES[i])}
       {socketFace(dimH, dimV, dk, s, false)}
@@ -152,7 +152,7 @@ export function SpannerSvg({ s, e, size }: { s: number; e: number; size: string 
       <line x1={cx - R - 34} x2={cx - R*0.5} y1={cy-hs} y2={cy-hs} {...EXT} />
       <line x1={cx - R - 34} x2={cx - R*0.5} y1={cy+hs} y2={cy+hs} {...EXT} />
       <line x1={cx - R - 26} x2={cx - R - 26} y1={cy-hs} y2={cy+hs} stroke="var(--muted-foreground)" markerStart={`url(#${ar})`} markerEnd={`url(#${ar})`} />
-      <text x={cx - R - 32} y={cy + 5} textAnchor="end" fontSize={13} fontWeight={800} style={{ fill: "var(--tool)" }}>s {f(s)}</text>
+      <text x={cx - R - 32} y={cy + 5} textAnchor="end" fontSize={13} fontWeight={800} style={{ fill: "var(--tool)" }}>{dimText("s", f(s))}</text>
       <text x={(cx + hx2)/2 + 30} y={cy + 5} textAnchor="middle" fontSize={13} fontWeight={700}>{f(s)} mm 스패너</text>
       {dimH(cx, hx2, H - 30, `전체 길이 ≈ ${len} mm (시판 참고)`, cy + headR, cy + hw)}
       <text x={cx} y={cy - headR - 10} textAnchor="middle" fontSize={11} className="muted">입 벌림 = 볼트 맞변거리 s</text>
@@ -166,7 +166,7 @@ export function HexKeySvg({ s, hk }: { s: number; hk: HexKey }) {
   const sc = Math.min(400 / hk.l1, 170 / hk.l2);
   const t = Math.max(6, s*sc), x0 = 40, y0 = 40;
   const xL = x0 + hk.l1*sc, yS = y0 + hk.l2*sc, rb = t*1.2;
-  const vx = 520, vy = 95, R = 48, rs = R*Math.cos(Math.PI/6);
+  const vx = 500, vy = 95, R = 48, rs = R*Math.cos(Math.PI/6);   // 오른쪽 s 치수 글자 자리
   return (
     <Svg label={`${f(s)} mm L형 육각렌치 그림`}>
       <defs><ArrowMarker id={ar} /></defs>
@@ -175,16 +175,16 @@ export function HexKeySvg({ s, hk }: { s: number; hk: HexKey }) {
           L${x0+rb},${yS} Q${x0},${yS} ${x0},${yS-rb} Z`}
         {...TOOL}
       />
-      {dimH(x0, xL, yS + 28, `l1 ${f(hk.l1)} (표준)`, yS, yS)}
-      {dimV(x0 + t + 16, y0, yS, `l2 ${f(hk.l2)}`)}
+      {dimH(x0, xL, yS + 28, dimText("l1", f(hk.l1), "(표준)"), yS, yS)}
+      {dimV(x0 + t + 16, y0, yS, dimText("l2", f(hk.l2)))}
       <line x1={x0+t} x2={x0+t+20} y1={y0} y2={y0} {...EXT} />
       {/* 단면 확대 */}
       <polygon points={hexPts(vx, vy, R, 0)} {...TOOL} />
-      {dimV(vx + R + 12, vy - rs, vy + rs, `s ${f(s)}`)}
+      {dimV(vx + R + 12, vy - rs, vy + rs, dimText("s", f(s)))}
       <line x1={vx} x2={vx+R+16} y1={vy-rs} y2={vy-rs} {...EXT} />
       <line x1={vx} x2={vx+R+16} y1={vy+rs} y2={vy+rs} {...EXT} />
-      {dimH(vx - R, vx + R, vy + R + 4, `e ${f(hk.emin)}`)}
-      {caption(vx, vy + R + 40, "단면 확대")}
+      {dimH(vx - R, vx + R, vy + rs + 26, dimText("e", f(hk.emin)), vy, vy)}
+      {caption(vx, vy + rs + 52, "단면 확대")}
     </Svg>
   );
 }
@@ -225,16 +225,16 @@ export function HoleSvg({ i, type }: { i: number; type: BoltType }) {
       <path d={`M${cx-r},${yk} L${cx-r},${yT} M${cx+r},${yk} L${cx+r},${yT}`} {...bolt} />
     </>;
     dims = <>
-      {dimH(cx - X(D_/2), cx + X(D_/2), y0 - 18, hot(`D ϕ${f(D_)}`), y0, y0)}
+      {dimH(cx - X(D_/2), cx + X(D_/2), y0 - 18, hot(dimText("D", `ϕ${f(D_)}`)), y0, y0)}
       {extR(cx + X(D_/2), y0)}{extR(cx + X(D_/2), Y(Hc))}
-      {dimV(xd, y0, Y(Hc), hot(`H ${f(Hc)}`))}
+      {dimV(xd, y0, Y(Hc), hot(dimText("H", f(Hc))))}
     </>;
   } else if(type === 'csk'){
     const dk = X(CSK.dk[i]!/2), yk = Y(CSK.k[i]!);
     const Dcs = CSK.dk[i]!, c = (Dcs - dh)/2;
     boltShape = <path d={`M${cx-dk},${y0} L${cx+dk},${y0} L${cx+r},${yk} L${cx-r},${yk} Z M${cx-r},${yk} L${cx-r},${yT} M${cx+r},${yk} L${cx+r},${yT}`} {...bolt} />;
     dims = <>
-      {dimH(cx - X(Dcs/2), cx + X(Dcs/2), y0 - 18, hot(`Dcs ϕ${f(Dcs)}`), y0, y0)}
+      {dimH(cx - X(Dcs/2), cx + X(Dcs/2), y0 - 18, hot(dimText("Dcs", `ϕ${f(Dcs)}`)), y0, y0)}
       {extR(cx + X(Dcs/2), y0)}{extR(cx + X(dh/2), Y(c))}
       {dimV(xd, y0, Y(c), f(c))}
       <text x={cx} y={Y(c) + 16} textAnchor="middle" fontSize={12} fontWeight={700} style={{ fill: "var(--tool)" }}>90°</text>
@@ -245,7 +245,7 @@ export function HoleSvg({ i, type }: { i: number; type: BoltType }) {
       <rect x={cx-e} y={yk} width={2*e} height={y0-yk} {...bolt} />
       <path d={`M${cx-r},${y0} L${cx-r},${yT} M${cx+r},${y0} L${cx+r},${yT}`} {...bolt} />
     </>;
-    dims = dimH(cx - X(HEX.e[i]/2), cx + X(HEX.e[i]/2), y0 - headK*sc - 18, `e ${f(HEX.e[i])}`, y0 - headK*sc, y0 - headK*sc);
+    dims = dimH(cx - X(HEX.e[i]/2), cx + X(HEX.e[i]/2), y0 - headK*sc - 18, dimText("e", f(HEX.e[i])), y0 - headK*sc, y0 - headK*sc);
   }
   return (
     <Svg w={SW} h={SH} label={`${SIZES[i]} 체결부 단면도`}>
@@ -258,7 +258,7 @@ export function HoleSvg({ i, type }: { i: number; type: BoltType }) {
       ))}
       {boltShape}
       <line x1={cx} x2={cx} y1={y0 - headK*sc - 14} y2={yT + 10} {...CENTER} />
-      {dimH(cx - X(dh/2), cx + X(dh/2), yT + 24, `d1 ϕ${f(dh)}`, yB, yB)}
+      {dimH(cx - X(dh/2), cx + X(dh/2), yT + 24, dimText("d1", `ϕ${f(dh)}`), yB, yB)}
       {dims}
       {caption(SW/2, SH - 8, "단면 (판 두께는 그림용 · 점선 = 볼트)")}
     </Svg>
@@ -311,13 +311,13 @@ export function TapSvg({ i, Le, Lt, Ld, blind }: { i: number; Le: number; Lt: nu
       {dimH(Xl(R), X(R), y0 - 18, `${SIZES[i]}×${f(PITCH[i])}`, y0, y0)}
       {blind ? <>
         {ext(xR, y0, x2 + 4)}{ext(X(R), Y(Lt), x1 + 4)}{ext(X(rd), Y(Ld), x2 + 4)}
-        {dimV(x1, y0, Y(Lt), hot(`나사 ${f(Lt)}`))}
-        {dimV(x2, y0, Y(Ld), `드릴 ${f(Ld)}`)}
+        {dimV(x1, y0, Y(Lt), hot(dimText("나사", f(Lt))))}
+        {dimV(x2, y0, Y(Ld), dimText("드릴", f(Ld)))}
         {dimH(Xl(rd), X(rd), (Y(Lt) + Y(Ld)) / 2 + 6, hot(`ϕ${f(dr)}`))}
         {caption(cx, Y(Ld + cone) + 18, "118°")}
       </> : <>
         {ext(xR, y0, xR + 22)}{ext(xR, yB, xR + 22)}
-        {dimV(xR + 18, y0, yB, `Le ${f(Le)}`)}
+        {dimV(xR + 18, y0, yB, dimText("Le", f(Le)))}
         {dimH(Xl(rd), X(rd), yB + 24, hot(`ϕ${f(dr)}`), yB, yB)}
       </>}
       {caption(SW/2, SH - 8, "단면 (판 크기는 그림용 · 해칭 = 드릴 벽까지 · 주황 가는 선 = 암나사 바깥지름)")}

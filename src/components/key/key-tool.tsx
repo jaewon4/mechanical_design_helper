@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Field, Hero, KvGrid, Note, PageHeader, rowCls, Segmented, SourceList, type KvItem } from "@/components/common/parts";
+import { Cls, Field, Hero, KvGrid, Note, PageHeader, rowCls, Segmented, SourceList, Sym, symText, type KvItem } from "@/components/common/parts";
 import { LengthSelect } from "@/components/common/length-select";
 import { cn } from "@/lib/utils";
 import { f } from "@/lib/format";
@@ -27,7 +27,7 @@ const SHAPES = [{ value: "round", label: "양끝 둥근형 (A형)" }, { value: "
 function SectionCard({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base font-bold">{title}</CardTitle></CardHeader>
+      <CardHeader className="border-b"><CardTitle className="text-base font-bold">{title}</CardTitle></CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
   );
@@ -60,9 +60,9 @@ export function KeyTool() {
 
   return (
     <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pt-8 pb-6">
-      <PageHeader eyebrow="ISO 773 · KS B 1311 · DIN 6885-1 · 축 지름 6 ~ 230 mm" title="키 · 키홈 규격 (평행 키)">
+      <PageHeader title="키 · 키홈 규격 (평행 키)" std="ISO 773 · KS B 1311 · DIN 6885-1" range="축 지름 ϕ6 ~ 230, 키 2×2 ~ 50×28">
         축 지름을 입력하거나 키 호칭을 고르면 평행 키 치수, 축 · 보스 키홈의 폭 · 깊이 · 공차와 도면 치수, 간단한 강도 검토를
-        보여줍니다. (b×h 2×2 ~ 50×28, 축 지름 6 ~ 230 mm)
+        보여줍니다.
       </PageHeader>
 
       <Card>
@@ -118,12 +118,12 @@ export function KeyTool() {
         </SectionCard>
 
         <SectionCard title={`키홈 치수 — ${F.name} (${F.shaft} / ${F.hub})`}>
-          <Hero big={`${K.b}${F.shaft} × ${f(K.t1)}`}>축 키홈 폭 × 깊이 t1<br />보스: <b>{K.b}{F.hub} × {f(K.t2)}</b> (폭 × 깊이 t2)</Hero>
+          <Hero big={<>{K.b}<Cls c={F.shaft} /> × {f(K.t1)}</>}>축 키홈 폭 × 깊이 <Sym s="t1" /><br />보스: <b>{K.b}<Cls c={F.hub} /> × {f(K.t2)}</b> (폭 × 깊이 <Sym s="t2" />)</Hero>
           <GrooveSvgs K={K} E={E} d={d} shaftCls={F.shaft} hubCls={F.hub} />
-          <Note className="mt-1 mb-3">주황 점선 = 키 · 회색 점선 = 축 / 보스 구멍 원주 꼭대기 (t1 · t2 기준)</Note>
+          <Note className="mt-1 mb-3">주황 점선 = 키 · 회색 점선 = 축 / 보스 구멍 원주 꼭대기 (<Sym s="t1" /> · <Sym s="t2" /> 기준)</Note>
           <KvGrid items={[
-            ["축 홈 폭", `${K.b} ${F.shaft}`, `(${devTxt(gs)})`], ["축 홈 깊이 t1", f(K.t1), `mm (+${f(tt)} / 0)`],
-            ["보스 홈 폭", `${K.b} ${F.hub}`, `(${devTxt(gh)})`], ["보스 홈 깊이 t2", f(K.t2), `mm (+${f(tt)} / 0)`],
+            ["축 홈 폭", <>{K.b}<Cls c={F.shaft} /></>, `(${devTxt(gs)})`], ["축 홈 깊이 t1", f(K.t1), `mm (+${f(tt)} / 0)`],
+            ["보스 홈 폭", <>{K.b}<Cls c={F.hub} /></>, `(${devTxt(gh)})`], ["보스 홈 깊이 t2", f(K.t2), `mm (+${f(tt)} / 0)`],
             ["홈 바닥 반지름 r", `${f(E.r[0])} ~ ${f(E.r[1])}`, "mm"], ["키 윗면 틈새 t1 + t2 − h", f(K.t1 + K.t2 - K.h), "mm"],
             ["축 홈 ↔ 키", fitText(gs, kb), "μm"], ["보스 홈 ↔ 키", fitText(gh, kb), "μm"],
           ]} />
@@ -160,11 +160,11 @@ export function KeyTool() {
           <div>
             <KvGrid items={[
               ["축: 홈 바닥까지 d − t1", f(d - K.t1), `mm (0 / −${f(tt)})`], ["보스: 홈 바닥까지 d + t2", f(d + K.t2), `mm (+${f(tt)} / 0)`],
-              ["축 홈 폭", `${K.b} ${F.shaft}`, ""], ["보스 홈 폭", `${K.b} ${F.hub}`, ""],
+              ["축 홈 폭", <>{K.b}<Cls c={F.shaft} /></>, ""], ["보스 홈 폭", <>{K.b}<Cls c={F.hub} /></>, ""],
             ]} />
             <Note>
-              도면 지시 예 — 축: <b>홈 폭 {K.b}{F.shaft}, 홈 바닥 치수 {f(d - K.t1)} (0 / −{f(tt)})</b> · 보스: <b>홈 폭 {K.b}{F.hub}, {f(d + K.t2)} (+{f(tt)} / 0)</b>.
-              깊이는 t1 · t2 대신 반대쪽 원주에서 잰 d − t1, d + t2 로 기입하는 것이 측정하기 쉽습니다. 축 키홈 길이는 키 길이 L 이상으로 잡으세요.
+              도면 지시 예 — 축: <b>홈 폭 {K.b}<Cls c={F.shaft} />, 홈 바닥 치수 {f(d - K.t1)} (0 / −{f(tt)})</b> · 보스: <b>홈 폭 {K.b}<Cls c={F.hub} />, {f(d + K.t2)} (+{f(tt)} / 0)</b>.
+              깊이는 <Sym s="t1" /> · <Sym s="t2" /> 대신 반대쪽 원주에서 잰 <Sym s="d" /> − <Sym s="t1" />, <Sym s="d" /> + <Sym s="t2" /> 로 기입하는 것이 측정하기 쉽습니다. 축 키홈 길이는 키 길이 <Sym s="L" /> 이상으로 잡으세요.
             </Note>
             <Strength st={st} />
             <SourceList list={SRC.sec} />
@@ -177,7 +177,7 @@ export function KeyTool() {
           <TableHeader>
             <TableRow>
               {["키 b×h", "적용 축 지름 (참고)", "축 홈 t1", "보스 홈 t2", "t 허용차", `축 홈 폭 ${F.shaft}`, `보스 홈 폭 ${F.hub}`, "모따기 s", "홈 바닥 r", "길이 L 범위"]
-                .map((h, c) => <TableHead key={h} className={cn(c > 0 && "text-right")}>{h}</TableHead>)}
+                .map((h, c) => <TableHead key={h} className={cn(c > 0 && "text-right")}>{symText(h)}</TableHead>)}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -246,7 +246,7 @@ function Strength({ st }: { st: State }) {
             {r.ok
               ? <><b>현재 길이로 만족</b>합니다.</>
               : <><b>허용값 초과</b> — 키 길이를 늘리거나 키를 2개(180° 배치, 보통 1.5개분으로 계산) 쓰는 것을 검토하세요.</>}
-            {" "}보스 길이는 보통 키 길이 이상, 대략 1.5d 정도로 잡습니다. 허용값 기본값은 예시이며, 재료 · 하중(충격·반복) 조건에 맞게 입력하세요.
+            {" "}보스 길이는 보통 키 길이 이상, 대략 1.5<Sym s="d" /> 정도로 잡습니다. 허용값 기본값은 예시이며, 재료 · 하중(충격·반복) 조건에 맞게 입력하세요.
             {r.fit ? "" : " 필요 길이가 이 키의 길이 범위를 넘으니 더 큰 축 지름 / 키를 검토하세요."}
           </Note>
         </>

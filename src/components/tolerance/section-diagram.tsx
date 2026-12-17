@@ -55,19 +55,19 @@ export function SectionDiagram({ d, h, s, f, hz, sz }: { d: number; h: Dev; s: D
       <line x1={hx2} x2={dx + 8} y1={cy - rh} y2={cy - rh} stroke="var(--hole)" strokeWidth={1} />
       <line x1={hx2} x2={dx + 8} y1={cy + rh} y2={cy + rh} stroke="var(--hole)" strokeWidth={1} />
       <line x1={dx} x2={dx} y1={cy - rh} y2={cy + rh} stroke="var(--hole)" strokeWidth={1.5} markerStart={`url(#${arr})`} markerEnd={`url(#${arr})`} />
-      <text x={dx + 10} y={cy - 30} fontSize={13} fontWeight={700} style={hole}>ϕ{dStr(d)} {hz}</text>
-      <text x={dx + 10} y={cy - 12} fontSize={11} style={hole}>{mmDev(h.up)}</text>
-      <text x={dx + 10} y={cy + 4} fontSize={11} style={hole}>{mmDev(h.lo)}</text>
+      <text x={dx + 10} y={cy - 30} fontSize={14} fontWeight={700} style={hole}>ϕ{dStr(d)} {hz}</text>
+      <text x={dx + 10} y={cy - 12} fontSize={12} style={hole}>{mmDev(h.up)}</text>
+      <text x={dx + 10} y={cy + 4} fontSize={12} style={hole}>{mmDev(h.lo)}</text>
       {/* 치수선 - 축 (왼쪽) */}
       <line x1={sxl} x2={sxl} y1={cy - rs} y2={cy + rs} stroke="var(--shaft)" strokeWidth={1.5} markerStart={`url(#${arr})`} markerEnd={`url(#${arr})`} />
-      <text x={sxl + 8} y={cy + 30} fontSize={13} fontWeight={700} style={shaft}>ϕ{dStr(d)} {sz}</text>
-      <text x={sxl + 8} y={cy + 48} fontSize={11} style={shaft}>{mmDev(s.up)}</text>
-      <text x={sxl + 8} y={cy + 64} fontSize={11} style={shaft}>{mmDev(s.lo)}</text>
+      <text x={sxl + 8} y={cy + 30} fontSize={14} fontWeight={700} style={shaft}>ϕ{dStr(d)} {sz}</text>
+      <text x={sxl + 8} y={cy + 48} fontSize={12} style={shaft}>{mmDev(s.up)}</text>
+      <text x={sxl + 8} y={cy + 64} fontSize={12} style={shaft}>{mmDev(s.lo)}</text>
       {/* 상태 */}
       <text x={W / 2} y={20} textAnchor="middle" fontSize={12} fontWeight={700} style={{ fill: TYPE_COLOR[f.type] }}>
         {TYPE_NAME[f.type]} — {msg}
       </text>
-      <text x={hx1 + 6} y={H - 12} fontSize={11} className="muted">하우징(구멍)</text>
+      <text x={hx1 + 6} y={H - 12} fontSize={12} className="muted">하우징(구멍)</text>
     </svg>
   );
 }

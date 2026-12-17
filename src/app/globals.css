@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans), "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-sans: var(--font-plex-kr), "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", monospace;
+  --font-heading: var(--font-plex-kr), "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   /* 기계설계 도우미 색 토큰 (그림 · 강조용) — SVG 는 var(--steel) 처럼 원래 변수를 직접 쓴다 */
   --color-steel: var(--steel);
   --color-steel-soft: var(--steel-soft);
@@ -61,42 +61,45 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  /* 기계설계 도우미: 강조색 파랑 + 도면 색 (기존 common.css / tolerance.html 값) */
-  --primary: oklch(0.546 0.215 262.9);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.546 0.215 262.9 / 60%);
+  /* 도면 용지: 차가운 흰 종이 + 흑연 잉크 + 제도용 파랑 */
+  --paper: #f4f5f7;
+  --grid-line: rgba(24, 32, 44, 0.045);
+  --grid-major: rgba(24, 32, 44, 0.075);
+  --ink: #18202c;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: #1f4fc4;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef2;
+  --secondary-foreground: var(--ink);
+  --muted: #eceef2;
+  --muted-foreground: #5a6473;
+  --accent: #e6e9ee;
+  --accent-foreground: var(--ink);
+  --destructive: #d42a2a;
+  --border: #d3d8df;
+  --input: #c3c9d2;
+  --ring: rgba(31, 79, 196, 0.6);
+  --chart-1: #c3c9d2;
+  --chart-2: #8a94a3;
+  --chart-3: #5a6473;
+  --chart-4: #3a4352;
+  --chart-5: #18202c;
+  /* 제도 느낌: 거의 직각인 모서리 */
+  --radius: 0.1875rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  /* 도면 색 (기존 common.css / tolerance.html 값) */
   --steel: #64748b; --steel-soft: rgba(100,116,139,.18);
   --tool: #e07a10; --tool-soft: rgba(224,122,16,.18);
   --hole: #2563eb; --hole-soft: rgba(37,99,235,.18);
@@ -106,40 +109,29 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --primary: oklch(0.714 0.143 254.6);
-  --primary-foreground: oklch(0.145 0 0);
-  --ring: oklch(0.714 0.143 254.6 / 60%);
+  --paper: #0f141b;
+  --grid-line: rgba(228, 232, 238, 0.035);
+  --grid-major: rgba(228, 232, 238, 0.06);
+  --ink: #e4e8ee;
+  --card: #151b24;
+  --popover: #151b24;
+  --primary: #79a4ff;
+  --primary-foreground: #0f141b;
+  --secondary: #1e2631;
+  --muted: #1e2631;
+  --muted-foreground: #96a1b0;
+  --accent: #232c38;
+  --destructive: #f87171;
+  --border: #2a3442;
+  --input: #364253;
+  --ring: rgba(121, 164, 255, 0.6);
+  --chart-1: #364253;
+  --chart-2: #5d6a7e;
+  --chart-3: #96a1b0;
+  --chart-4: #c3cad4;
+  --chart-5: #e4e8ee;
+  --sidebar: #151b24;
+  --sidebar-primary-foreground: #0f141b;
   --steel: #94a3b8; --steel-soft: rgba(148,163,184,.2);
   --tool: #f59e0b; --tool-soft: rgba(245,158,11,.2);
   --hole: #60a5fa; --hole-soft: rgba(96,165,250,.2);
@@ -154,6 +146,14 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* 모눈 용지: 5 mm 가는 칸 + 25 mm 굵은 칸 (20 px / 100 px) */
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-position: -1px -1px;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -169,3 +169,7 @@
 .drawing .muted { fill: var(--muted-foreground); }
 /* 해칭 위의 치수 글자가 읽히도록 카드 배경색 테두리 */
 .drawing .halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+
+/* 표제란 · 부품표: 선 = 칸 사이 1px 틈 (gap-px) 에 비치는 배경색 */
+.title-block { background: color-mix(in srgb, var(--foreground) 45%, transparent); border: 2px solid var(--foreground); }
+.title-block > * { background: var(--card); }

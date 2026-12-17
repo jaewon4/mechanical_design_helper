@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Field, Hero, KvGrid, Note, PageHeader, rowCls, Segmented, SourceList, type KvItem } from "@/components/common/parts";
+import { Field, Hero, KvGrid, Note, PageHeader, rowCls, Segmented, SourceList, Sym, symText, type KvItem } from "@/components/common/parts";
 import { LengthSelect } from "@/components/common/length-select";
 import { cn } from "@/lib/utils";
 import { f } from "@/lib/format";
@@ -50,9 +50,9 @@ export function BoltTool() {
 
   return (
     <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pt-8 pb-6">
-      <PageHeader eyebrow="ISO 4014 · 4762 · 10642 · 2936 · 273 · M2 ~ M24" title="볼트 · 렌치 규격">
+      <PageHeader title="볼트 · 렌치 규격" std="ISO 4014 · 4762 · 10642 · 2936 · 273" range="M2 ~ M24 (보통 나사)">
         육각머리 · 육각렌치 · 접시머리 볼트의 종류와 호칭 크기를 고르면 머리 치수와 함께 맞는 렌치 크기, 렌치 치수,
-        볼트 구멍 · 탭 구멍 가공 치수를 보여줍니다. (M2 ~ M24, 보통 나사)
+        볼트 구멍 · 탭 구멍 가공 치수를 보여줍니다.
       </PageHeader>
 
       <Card>
@@ -92,7 +92,7 @@ export function BoltTool() {
 function SectionCard({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
   return (
     <Card className={className}>
-      <CardHeader><CardTitle className="text-base font-bold">{title}</CardTitle></CardHeader>
+      <CardHeader className="border-b"><CardTitle className="text-base font-bold">{title}</CardTitle></CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
   );
@@ -250,16 +250,16 @@ function TapCard({ st, setSt, selectSize }: {
           <Note>
             {blind
               ? <>도면 지시 예: <b>{size}-6H 나사 깊이 {f(Lt)}, 드릴 ϕ{f(dr)} 깊이 {f(Ld)}</b>. </>
-              : <>도면 지시 예: <b>{size}-6H 관통</b> (드릴 ϕ{f(dr)}). 판 두께가 Le 보다 얇으면 너트를 쓰거나 판 재질·두께를 다시 검토하세요. </>}
+              : <>도면 지시 예: <b>{size}-6H 관통</b> (드릴 ϕ{f(dr)}). 판 두께가 <Sym s="Le" /> 보다 얇으면 너트를 쓰거나 판 재질·두께를 다시 검토하세요. </>}
             체결 길이와 깊이 여유는 관용 경험값이며, 볼트 길이는 나사 바닥에 닿지 않도록 <b>체결 길이 ≤ 볼트 물림 길이 &lt; 완전 나사 깊이</b> 로 고르세요.
-            전조 탭(롤 탭)은 드릴 지름이 더 크므로(대략 D − 0.5P) 공구 제조사 표를 따르세요.
+            전조 탭(롤 탭)은 드릴 지름이 더 크므로(대략 <Sym s="D" /> − 0.5<Sym s="P" />) 공구 제조사 표를 따르세요.
           </Note>
           <SourceList list={TAP_SRC} />
         </div>
       </div>
       <Table className="mt-4 min-w-[680px] tabular-nums">
         <TableHeader>
-          <TableRow>{head.map((h, c) => <TableHead key={h} className={cn(c > 0 && "text-right")}>{h}</TableHead>)}</TableRow>
+          <TableRow>{head.map((h, c) => <TableHead key={h} className={cn(c > 0 && "text-right")}>{symText(h)}</TableHead>)}</TableRow>
         </TableHeader>
         <TableBody>
           {SIZES.map((s, j) => {
@@ -291,7 +291,7 @@ function SpecTable({ type, i, selectSize }: { type: BoltType; i: number; selectS
     head = ["호칭", "피치 P", "렌치 s", "머리 높이 k", "대각 e (min)", "볼트 구멍 정밀/중급/거침", "참고 토크 (8.8)"];
     hot = 2;
     rows = SIZES.map((s, j) => [s, PITCH[j], HEX.s[j], HEX.k[j], HEX.e[j], `ϕ${f(CLEAR_F[j])} / ${f(CLEAR[j])} / ${f(CLEAR_C[j])}`, HEX.torque[j] + " N·m"]);
-    note = <><b>렌치 s</b> 가 스패너/소켓 크기입니다. KS·JIS 구규격 볼트는 M10 = 17 mm, M12 = 19 mm 렌치를 씁니다. 토크는 강도 8.8, 마찰계수 약 0.12 기준 참고값입니다.</>;
+    note = <><b>렌치 <Sym s="s" /></b> 가 스패너/소켓 크기입니다. KS·JIS 구규격 볼트는 M10 = 17 mm, M12 = 19 mm 렌치를 씁니다. 토크는 강도 8.8, 마찰계수 약 0.12 기준 참고값입니다.</>;
   } else if (type === "soc") {
     title = "육각렌치 볼트 전체 규격표 (ISO 4762 / KS B 1003)";
     head = ["호칭", "피치 P", "머리 지름 dk", "머리 높이 k", "육각렌치 s", "구멍 깊이 t", "L렌치 l1 × l2", "볼트 구멍", "카운터보어 D × H (참고)", "참고 토크 (12.9)"];
@@ -300,7 +300,7 @@ function SpecTable({ type, i, selectSize }: { type: BoltType; i: number; selectS
       const k = HEXKEY[SOC.s[j]];
       return [s, PITCH[j], SOC.dk[j], SOC.k[j], SOC.s[j], SOC.t[j], `${f(k.l1)} × ${f(k.l2)}`, phi(CLEAR[j]), `ϕ${f(SOC.cbD[j])} × ${f(SOC.cbH[j])}`, SOC.torque[j] + " N·m"];
     });
-    note = <><b>육각렌치 s</b> 가 L형 육각렌치 크기입니다. 육각렌치 볼트는 보통 강도 12.9 로 공급되어 토크는 12.9, 마찰계수 약 0.12 기준 참고값입니다. 카운터보어 치수는 JIS 관용 참고값입니다.</>;
+    note = <><b>육각렌치 <Sym s="s" /></b> 가 L형 육각렌치 크기입니다. 육각렌치 볼트는 보통 강도 12.9 로 공급되어 토크는 12.9, 마찰계수 약 0.12 기준 참고값입니다. 카운터보어 치수는 JIS 관용 참고값입니다.</>;
   } else {
     title = "육각구멍 접시머리 볼트 전체 규격표 (ISO 10642)";
     head = ["호칭", "피치 P", "머리 지름 dk", "머리 높이 k", "육각렌치 s", "구멍 깊이 t", "L렌치 l1 × l2", "볼트 구멍", "카운터싱크 × 90°"];
@@ -310,13 +310,13 @@ function SpecTable({ type, i, selectSize }: { type: BoltType; i: number; selectS
       const k = HEXKEY[CSK.s[j]!];
       return [s, PITCH[j], CSK.dk[j]!, CSK.k[j]!, CSK.s[j]!, f(CSK.t[j]), `${f(k.l1)} × ${f(k.l2)}`, phi(CLEAR[j]), phi(CSK.dk[j])];
     });
-    note = <><b>육각렌치 s</b> 가 L형 육각렌치 크기입니다. M24 는 ISO 10642 범위 밖이라 DIN 7991 참고값이고, M2 · M2.5 는 규격이 없어 표에서 뺐습니다. 접시머리 볼트는 머리 형상 때문에 하중 능력이 낮으므로(ISO 10642 &quot;reduced loadability&quot;) 일반 볼트 토크를 그대로 적용하지 마세요.</>;
+    note = <><b>육각렌치 <Sym s="s" /></b> 가 L형 육각렌치 크기입니다. M24 는 ISO 10642 범위 밖이라 DIN 7991 참고값이고, M2 · M2.5 는 규격이 없어 표에서 뺐습니다. 접시머리 볼트는 머리 형상 때문에 하중 능력이 낮으므로(ISO 10642 &quot;reduced loadability&quot;) 일반 볼트 토크를 그대로 적용하지 마세요.</>;
   }
   return (
     <SectionCard title={title}>
       <Table className="min-w-[680px] tabular-nums">
         <TableHeader>
-          <TableRow>{head.map((h, c) => <TableHead key={h} className={cn(c > 0 && "text-right")}>{h}</TableHead>)}</TableRow>
+          <TableRow>{head.map((h, c) => <TableHead key={h} className={cn(c > 0 && "text-right")}>{symText(h)}</TableHead>)}</TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((r, j) => r && (
