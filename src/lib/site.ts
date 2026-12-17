@@ -1,9 +1,42 @@
+import type { Metadata } from "next";
+
 // 사이트 공통 설정 — 메뉴줄과 홈 카드는 모두 이 목록 하나로 만든다.
 // 새 도구 페이지를 추가할 때는 TOOLS 에 한 줄만 추가하면 된다.
 
 /** next.config.ts 의 basePath. 사용자 도메인(wonni.shop)의 루트에서 서비스하므로 비워 둔다.
  *  저장소 기본 주소(jaewon4.github.io/저장소명/)로 되돌리려면 "/mechanical_design_helper" 로 바꾼다. */
 export const BASE_PATH = "";
+
+/** 사이트 주소 (링크 미리보기 og:url · og:image 의 절대 주소 기준) */
+export const SITE_URL = "https://wonni.shop";
+export const SITE_NAME = "기계설계 도우미";
+export const SITE_DESC = "설계할 때 자주 찾는 규격(공차·끼워맞춤, 볼트·렌치, 키·키홈)을 바로 계산하고 그림으로 확인하세요.";
+/** 링크 미리보기(Open Graph) 공통 값. 페이지의 openGraph 는 레이아웃 것을 통째로 바꾸므로 페이지마다 펼쳐 넣는다.
+ *  미리보기 이미지 public/og.png 는 scripts/make-icons.mjs 로 만든다. */
+const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "기계설계 도우미 — 공차·끼워맞춤, 볼트·렌치, 키·키홈 규격 계산" };
+const OG = { type: "website", siteName: SITE_NAME, locale: "ko_KR", images: [OG_IMAGE] } satisfies Metadata["openGraph"];
+const TWITTER: Metadata["twitter"] = { card: "summary_large_image", images: [OG_IMAGE] };
+
+/** 도구 페이지 메타데이터: 탭 제목 + 설명 + 링크 미리보기 */
+export function pageMeta(href: string, title: string): Metadata {
+  const desc = TOOLS.find((t) => t.href === href)?.desc ?? SITE_DESC;
+  return {
+    title,
+    description: desc,
+    alternates: { canonical: `${href}/` },
+    openGraph: { ...OG, title: `${title} · ${SITE_NAME}`, description: desc, url: `${href}/` },
+    twitter: TWITTER,
+  };
+}
+/** 루트 레이아웃 메타데이터 (홈 페이지와 공통 기본값) */
+export const ROOT_META: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESC,
+  alternates: { canonical: "/" },
+  openGraph: { ...OG, title: SITE_NAME, description: SITE_DESC, url: "/" },
+  twitter: TWITTER,
+};
 
 export type Tool = {
   /** 페이지 경로 (basePath 제외) */

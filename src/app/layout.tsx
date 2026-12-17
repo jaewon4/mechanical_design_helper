@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_KR } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { TopNav } from "@/components/top-nav";
+import { ROOT_META } from "@/lib/site";
 import "./globals.css";
 
 // 한글 글리프는 subsets 에 없어서 preload 를 끄고 unicode-range 조각으로 필요한 만큼 받는다
@@ -13,10 +14,9 @@ const plexKr = IBM_Plex_Sans_KR({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "기계설계 도우미", template: "%s · 기계설계 도우미" },
-  description: "설계할 때 자주 찾는 규격(공차·끼워맞춤, 볼트·렌치, 키·키홈)을 바로 계산하고 그림으로 확인하세요.",
-};
+// 아이콘(icon.svg · favicon.ico · apple-icon.png)은 src/app/ 의 파일 규칙으로, 링크 미리보기 이미지는
+// public/og.png 를 ROOT_META · pageMeta 에서 지정한다 (모두 scripts/make-icons.mjs 로 생성)
+export const metadata: Metadata = ROOT_META;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
