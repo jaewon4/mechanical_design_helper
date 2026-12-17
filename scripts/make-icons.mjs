@@ -71,11 +71,12 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" f
   <rect width="${W}" height="${H}" fill="${PAPER}"/>
   ${grid.join("")}
   <rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H - 2 * M}" fill="#fff" fill-opacity="0.55" stroke="${INK}" stroke-width="5"/>
-  <g transform="translate(96 112) scale(4.6)">${mark(INK, 1.4, BLUE)}</g>
-  <text x="362" y="122" font-size="26" fill="${MUTED}">Mechanical Design Helper</text>
-  <text x="356" y="222" font-size="88" font-weight="700" fill="${INK}">Mechanical Design Helper</text>
-  <text x="96" y="340" font-size="34" fill="${INK}">설계할 때 자주 찾는 규격을 바로 계산하고 그림으로 확인합니다.</text>
-  <rect x="96" y="372" width="64" height="6" fill="${TOOL}"/>
+  <g transform="translate(96 128) scale(4.6)">${mark(INK, 1.4, BLUE)}</g>
+  <text x="356" y="112" font-size="24" fill="${MUTED}">KS · ISO · DIN 규격 도우미</text>
+  <text x="352" y="190" font-size="76" font-weight="700" fill="${INK}">Mechanical</text>
+  <text x="352" y="270" font-size="76" font-weight="700" fill="${INK}">Design Helper</text>
+  <text x="96" y="358" font-size="34" fill="${INK}">설계할 때 자주 찾는 규격을 바로 계산하고 그림으로 확인합니다.</text>
+  <rect x="96" y="388" width="64" height="6" fill="${TOOL}"/>
   <line x1="${M}" y1="${tbY}" x2="${W - M}" y2="${tbY}" stroke="${INK}" stroke-width="3"/>
   ${[1, 2, 3].map((k) => `<line x1="${M + k * cw}" y1="${tbY}" x2="${M + k * cw}" y2="${H - M}" stroke="${INK}" stroke-width="1.5"/>`).join("")}
   ${cells}
