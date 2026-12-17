@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plex-kr), "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", monospace;
+  --font-heading: var(--font-plex-kr), "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  /* 기계설계 도우미 색 토큰 (그림 · 강조용) — SVG 는 var(--steel) 처럼 원래 변수를 직접 쓴다 */
+  --color-steel: var(--steel);
+  --color-steel-soft: var(--steel-soft);
+  --color-tool: var(--tool);
+  --color-tool-soft: var(--tool-soft);
+  --color-hole: var(--hole);
+  --color-hole-soft: var(--hole-soft);
+  --color-shaft: var(--shaft);
+  --color-shaft-soft: var(--shaft-soft);
+  --color-clear: var(--clear);
+  --color-trans: var(--trans);
+  --color-inter: var(--inter);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* 도면 용지: 차가운 흰 종이 + 흑연 잉크 + 제도용 파랑 */
+  --paper: #f4f5f7;
+  --grid-line: rgba(24, 32, 44, 0.045);
+  --grid-major: rgba(24, 32, 44, 0.075);
+  --ink: #18202c;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: #1f4fc4;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef2;
+  --secondary-foreground: var(--ink);
+  --muted: #eceef2;
+  --muted-foreground: #5a6473;
+  --accent: #e6e9ee;
+  --accent-foreground: var(--ink);
+  --destructive: #d42a2a;
+  --border: #d3d8df;
+  --input: #c3c9d2;
+  --ring: rgba(31, 79, 196, 0.6);
+  --chart-1: #c3c9d2;
+  --chart-2: #8a94a3;
+  --chart-3: #5a6473;
+  --chart-4: #3a4352;
+  --chart-5: #18202c;
+  /* 제도 느낌: 거의 직각인 모서리 */
+  --radius: 0.1875rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  /* 도면 색 (기존 common.css / tolerance.html 값) */
+  --steel: #64748b; --steel-soft: rgba(100,116,139,.18);
+  --tool: #e07a10; --tool-soft: rgba(224,122,16,.18);
+  --hole: #2563eb; --hole-soft: rgba(37,99,235,.18);
+  --shaft: #e07a10; --shaft-soft: rgba(224,122,16,.22);
+  --clear: #16a34a; --trans: #ca8a04; --inter: #dc2626;
+  --metal: #c7ced9; --metal-dark: #8a94a6;
+}
+
+.dark {
+  --paper: #0f141b;
+  --grid-line: rgba(228, 232, 238, 0.035);
+  --grid-major: rgba(228, 232, 238, 0.06);
+  --ink: #e4e8ee;
+  --card: #151b24;
+  --popover: #151b24;
+  --primary: #79a4ff;
+  --primary-foreground: #0f141b;
+  --secondary: #1e2631;
+  --muted: #1e2631;
+  --muted-foreground: #96a1b0;
+  --accent: #232c38;
+  --destructive: #f87171;
+  --border: #2a3442;
+  --input: #364253;
+  --ring: rgba(121, 164, 255, 0.6);
+  --chart-1: #364253;
+  --chart-2: #5d6a7e;
+  --chart-3: #96a1b0;
+  --chart-4: #c3cad4;
+  --chart-5: #e4e8ee;
+  --sidebar: #151b24;
+  --sidebar-primary-foreground: #0f141b;
+  --steel: #94a3b8; --steel-soft: rgba(148,163,184,.2);
+  --tool: #f59e0b; --tool-soft: rgba(245,158,11,.2);
+  --hole: #60a5fa; --hole-soft: rgba(96,165,250,.2);
+  --shaft: #f59e0b; --shaft-soft: rgba(245,158,11,.24);
+  --clear: #4ade80; --trans: #facc15; --inter: #f87171;
+  --metal: #3a4453; --metal-dark: #5d6a7e;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* 모눈 용지: 5 mm 가는 칸 + 25 mm 굵은 칸 (20 px / 100 px) */
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-position: -1px -1px;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* 도면(SVG) 공통 */
+.drawing { width: 100%; height: auto; display: block; }
+.drawing text { fill: var(--foreground); font-family: inherit; }
+.drawing .muted { fill: var(--muted-foreground); }
+/* 해칭 위의 치수 글자가 읽히도록 카드 배경색 테두리 */
+.drawing .halo { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+
+/* 표제란 · 부품표: 선 = 칸 사이 1px 틈 (gap-px) 에 비치는 배경색 */
+.title-block { background: color-mix(in srgb, var(--foreground) 45%, transparent); border: 2px solid var(--foreground); }
+.title-block > * { background: var(--card); }

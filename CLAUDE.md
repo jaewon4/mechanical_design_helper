@@ -4,40 +4,54 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-기계설계 도우미 (Mechanical Design Helper): a static, multi-page web tool for looking up mechanical design standards. Plain HTML/CSS/vanilla JS, with no build step, no dependencies, no package manager and no test framework. All UI text is in Korean; keep new UI text in Korean.
+기계설계 도우미 (Mechanical Design Helper): a static, multi-page web tool for looking up mechanical design standards. All UI text is in Korean; keep new UI text in Korean.
 
-## Running
+Built with **Next.js (App Router, static export) + Tailwind CSS v4 + shadcn/ui (base-nova style, Base UI primitives)**. It was migrated from plain HTML/vanilla JS pages; the old versions are in git history (before commit d2551bf). Pages: home, `/tolerance`, `/bolt`, `/key`.
 
-Open `index.html` directly in a browser (works from `file://`), or serve the folder with any static server, e.g. `python -m http.server`.
+This Next.js version (16.5) is newer than most training data: read `AGENTS.md` and the docs in `node_modules/next/dist/docs/` before using unfamiliar APIs.
 
-**Verification:** `tolerance.html` runs `selfTest()` on load and logs `[공차 자체검증] N/N 통과` to the browser console, with a `FAIL` line for each mismatch. After changing tolerance tables or deviation logic, check that console output. To add a test case, add `[d, letter, grade, [upper, lower]]` (μm, from ISO 286-2) to `cases` in `selfTest()`. `bolt.html` has no self-test.
+## Commands
+
+- `npm run dev`: dev server at http://localhost:3000/mechanical_design_helper (note the basePath)
+- `npm test`: Vitest (`src/**/*.test.ts`). Covers the ISO 286 deviation tables, the bolt/tap calculations and the key tables (the key page's ISO 286 table `TOL` is cross-checked against `tolerance.ts`)
+- `npm run lint`: ESLint (React Compiler rules: no components declared inside components; use plain render functions)
+- `npm run build`: static export to `out/`. `trailingSlash: true`, so each page is `<route>/index.html` (e.g. `out/tolerance/index.html`). Without it, Next also emits a `tolerance/` payload folder next to `tolerance.html`, and static servers send `/tolerance` to that folder instead of the page. `public/tolerance.html`, `public/bolt.html` and `public/key.html` only redirect the old URLs to `tolerance/`, `bolt/`, `key/`. `public/` files are copied as-is.
+
+## Deployment
+
+Public GitHub repo `jaewon4/mechanical_design_helper`, served by GitHub Pages at https://jaewon4.github.io/mechanical_design_helper/. `.github/workflows/deploy.yml` runs lint, test and build on every push to `main` and deploys `out/` (Pages source = GitHub Actions). `basePath` is `BASE_PATH` in `src/lib/site.ts`; keep it equal to the repo name.
 
 ## Structure
 
-- `common.css`: shared design tokens (`--bg`, `--panel`, `--ink`, `--accent`, `--steel`, `--tool`, …) with a `prefers-color-scheme: dark` override, plus the sticky `.topnav` (tabs wrap instead of scrolling; under 560 px the brand is hidden so all tabs fit on one row). Each page adds its own `<style>` block. `tolerance.html` defines extra fit-type colors (`--clear`, `--trans`, `--inter`) locally.
-- Each tool is a **self-contained page**: inline `<style>`, then the markup, then one inline `<script>` with data tables, `state`, `buildUI()`, `render()`, and SVG-string generator functions. There are no shared JS modules, so helpers like `$`, `dimH` and `dimV` are copied into each page.
-- **Adding a page:** add the `<nav class="topnav">` tab link to *every* page (each page has its own copy of the nav, with `class="tab on"` on its own tab), and add a card to the grid in `index.html`.
+- `src/lib/site.ts`: `TOOLS` is the single list of tool pages. The top nav (`src/components/top-nav.tsx`) and the home cards (`src/app/page.tsx`) are generated from it. The home page lists them as a drawing parts list (부품표: balloon number, icon, name, `std`). **Adding a page:** add one entry to `TOOLS` (with `std`, and an icon case in `ToolIcon` in `page.tsx`).
+- Visual style = engineering drawing sheet: graph-paper body background (`--grid-line`/`--grid-major`), ink/paper tokens, near-square corners (`--radius` 3 px), no shadows, IBM Plex Sans KR (`--font-plex-kr`, `preload: false` because Korean is not a subset). The nav logo is the third-angle projection symbol (3각법, KS standard).
+- `src/app/layout.tsx`: `<TopNav/>`, footer (styled as drawing notes 주), and `next-themes` (`.dark` class on `<html>`, follows the system by default, toggle in the nav).
+- `src/app/globals.css`: shadcn theme tokens (primary is the site blue) plus the drawing colors `--steel`, `--tool`, `--hole`, `--shaft`, `--clear`, `--trans`, `--inter`, `--metal`, `--metal-dark` for light and dark. They are also exposed as Tailwind colors (`text-tool`, `bg-hole-soft`, …). `.title-block` draws a title-block grid: thick outer border, 1 px lines from `gap-px` showing the background between `bg-card` children (only direct children get the card fill). `.drawing` styles SVG text (`.muted` = grey text, `.halo` = card-colored outline so labels stay readable on hatching).
+- `src/components/ui/*`: generated by `npx shadcn add`. Don't hand-edit unless necessary.
+- Each tool keeps its data and calculations in a pure module `src/lib/<tool>.ts` (unit-tested) and its UI in `src/components/<tool>/*` (client components). The page file `src/app/<tool>/page.tsx` only sets metadata and renders the tool.
+- Shared UI: `src/components/common/parts.tsx` (`PageHeader({title, std, range})` = title block 명칭/규격/적용 범위/단위 + description, `TitleCell`, `KvGrid` value cells divided by lines, `Hero` orange highlight box, `Segmented` button group, `Field`, `Note`, `SourceList`, `rowCls` for clickable spec-table rows) and `length-select.tsx`. Shared drawing helpers: `src/components/drawing/svg.tsx` (`useSvgId`, `ArrowMarker`, `Hatch`, `makeDims(arrowId)` → `dimH`/`dimV` dimension-line render functions, `hot()` orange label, `dimText(sym, value, tail?)`, `hexPts`, style presets `CENTER`/`EXT`/`STEEL`/`TOOL`). Drawings keep the coordinate math of the old SVG-string generators; each drawing gets its own marker/pattern ids from `useSvgId`.
+- "적용 규격" lists: `Src = [kind, standard, items]` (`src/lib/source.ts`), kind `std` (from a standard), `ref` (reference, not a standard) or `calc` (computed). When you add or change a value, update the matching `SRC` entry so the cited source stays accurate. `f()` (`src/lib/format.ts`) formats numbers (max 3 decimals) and shows `null` as `—`.
 
-### tolerance.html (공차·끼워맞춤, ISO 286)
+### Tolerance (`src/lib/tolerance.ts`, `src/components/tolerance/*`, ISO 286)
 - Size ranges: `FINE` (25 sub-ranges up to 500 mm) and `MAIN` (13 main ranges). `F2M` maps a fine index to a main index, and `M(arr)` expands 13 main-range values into 25 fine-range values. Tables are indexed by the fine index (`fineIdx(d)`) unless they are marked 주구간 (main-range).
 - All deviations are in **μm**. `IT_TABLE[grade][mainIdx]` holds the standard tolerances. Shaft fundamental deviations are in `SHAFT_ES` (a–h, negative es) and `SHAFT_EI` (m–zc, positive ei). `k`, `j`, `js` and holes `J`/`K`/`M`/`N` are special cases.
 - `shaftDev(L, G, d)` and `holeDev(L, G, d)` return `{up, lo, it}` or `{error}`. Hole deviations are derived from the shaft tables using the ISO 286 rules, including a Δ correction for some grades. `analyzeFit()` classifies a fit as clear/trans/inter. `PRESETS` lists the common fits by type.
-- Diagrams: `zoneDiagram()` (tolerance zones) and `sectionDiagram()` (cross-section).
+- To add a test case, add `[d, letter, grade, [upper, lower]]` (μm, from ISO 286-2) to `cases` in `src/lib/tolerance.test.ts`.
+- UI: `tolerance-tool.tsx` (state `{d, hL, hG, sL, sG}`), `zone-diagram.tsx` and `section-diagram.tsx` (SVG as JSX; `useSvgId()` gives unique ids for markers and patterns).
 
-### bolt.html (볼트·렌치, M2–M24)
-- Parallel arrays are indexed by size index `i` into `SIZES`/`D`/`PITCH`: `HEX` (ISO 4014/4017), `SOC` (ISO 4762), `CSK` (ISO 10642), and `CLEAR` (ISO 273 clearance holes). `HEXKEY` (ISO 2936) is keyed by across-flats size `s`. `SPANNER_LEN` holds approximate commercial values. `null` means "not specified", and `f()` shows it as `—`.
-- `state = {type:'hex'|'soc'|'csk', i, L}`. `validLengths()` and `fixLength()` keep `L` valid for the current size. The `*Thread()` functions compute the thread length `b`.
-- `render()` fills the bolt and wrench cards, then calls `renderHole()`, which fills the 체결부 가공 card: ISO 273 fine/medium/coarse holes from `CLEAR_F`/`CLEAR`/`CLEAR_C`, counterbore data for `soc`, and countersinking for `csk` (Dcs = `CSK.dk`, the theoretical max head diameter), and then `renderTable()`. `holeSvg(i, type)` draws the hole cross-section from a half-profile list of `[radius, depth]` points.
-- 탭 구멍 card (`renderTap()`, independent of bolt type): `TAP.drill` (ISO 2306 tap drill) and `TAP.td1` (6H minor-diameter tolerance, μm, ISO 965-1). `d1min(i)`/`d1max(i)` compute D1. `TAP_MAT` holds the reference engagement factor k (Le = k·d), and `tapDims(i, mat)` returns `{Le, Lt, Ld}` (Le + 2P, + 4P, rounded up to 0.5 mm). State adds `mat` and `tapKind` (`blind`/`thru`). `tapSvg()` draws the section. Its sources are the flat list `TAP_SRC`, not `SRC`.
-- `SRC[section][type]` (section: `bolt` / `wr` / `hole` / `tbl`) lists the "적용 규격" shown under each card as `[kind, standard, items]`, where kind is `std` (from a standard), `ref` (reference, not a standard) or `calc` (computed). When you add or change a value, update the matching `SRC` entry so the cited source stays accurate.
-- SVG drawing functions (`hexBoltSvg`, `socBoltSvg`, `cskBoltSvg`, `spannerSvg`, `hexKeySvg`) build SVG strings. They use the `dimH`/`dimV` dimension-line helpers and the shared `DEFS` arrow marker.
+### Bolt (`src/lib/bolt.ts`, `src/components/bolt/*`, M2–M24)
+- Parallel arrays are indexed by size index `i` into `SIZES`/`D`/`PITCH`: `HEX` (ISO 4014/4017), `SOC` (ISO 4762), `CSK` (ISO 10642), and `CLEAR`/`CLEAR_F`/`CLEAR_C` (ISO 273 medium/fine/coarse clearance holes). `HEXKEY` (ISO 2936) is keyed by across-flats size `s`. `SPANNER_LEN` holds approximate commercial values. `null` means "not specified" (e.g. countersunk M2/M2.5: `cskOk(i)`/`sizeOff(type, i)`).
+- `validLengths(type, i)` and `fixLength(type, i, L)` keep the drawing length `L` valid; `thread(type, i, L)` gives the thread length `b` (`hexThread`/`socThread`/`cskThread`).
+- Tap holes: `TAP.drill` (ISO 2306), `TAP.td1` (6H, μm, ISO 965-1), `d1min(i)`/`d1max(i)`, `TAP_MAT` (reference engagement factor k, Le = k·d), `tapDims(i, mat)` → `{Le, Lt, Ld}` (Le + 2P, + 4P, rounded up to 0.5 mm). Sources: `SRC[section][type]` (section `bolt`/`wr`/`hole`/`tbl`) and the flat `TAP_SRC`.
+- UI: `bolt-tool.tsx` (state `{type, i, L, mat, tapKind}`; cards `BoltCard`, `WrenchCard`, `HoleCard`, `TapCard`, `SpecTable`), `drawings.tsx` (`HexBoltSvg`, `SocBoltSvg`, `CskBoltSvg`, `SpannerSvg`, `HexKeySvg`, `HoleSvg` from a half-profile list of `[radius, depth]` points, `TapSvg`).
 
-### key.html (키·키홈, 평행 키 ISO 773 / KS B 1311 / DIN 6885-1)
+### Key (`src/lib/key.ts`, `src/components/key/*`, 평행 키 ISO 773 / KS B 1311 / DIN 6885-1)
 - `KEYS` holds one row per key size (2×2 to 50×28): `{b, h, dMin, dMax, t1, t2, Lmin, Lmax}`. The shaft diameter range (`dMin` < d ≤ `dMax`) is a reference value in the standard. `keyFor(d)` picks the row. `LSERIES` is the standard length series. `tTol(b)` gives the t1/t2 tolerance and `edge(b)` gives the chamfer s and keyway radius r.
-- `TOL[class][rIdx(n)]` holds the ISO 286 deviations in μm for h9/h11/H9/D10/N9/JS9/P9, up to 50 mm only. `H14` covers key length. `FITS` maps 활동형/보통형/조임형 to the shaft and hub keyway classes.
-- `state = {k, d, fit, shape, L}`. `render()` fills the cards, and `renderStrength()` does the shear/bearing check (τ = 2T/(d·b·l), p = 2T/(d·hc·l)). `SRC[section]` (section: `key`/`grv`/`sec`/`tbl`) follows the same format as in bolt.html. Drawings: `keySvg()`, `grooveSvg()` (shaft and hub keyway details, emitted as two SVGs that cut one coordinate space with `viewBox`, shown side by side in `.grv2` with enlarged label fonts) and `sectionSvg()`.
+- `TOL[class][rIdx(n)]` holds the ISO 286 deviations in μm for h9/h11/H9/D10/N9/JS9/P9, up to 50 mm only. `H14` covers key length. `FITS` maps 활동형/보통형/조임형 to the shaft and hub keyway classes. `fitText()` gives the key–groove clearance/interference, `strength()` the shear/bearing check (τ = 2T/(d·b·l), p = 2T/(d·hc·l)).
+- UI: `key-tool.tsx` (state `{k, d, fit, shape, L}` plus the diameter input text; out-of-range input only shows a warning), `drawings.tsx` (`KeySvg`, `GrooveSvgs` = shaft and hub keyway details drawn in one 620-wide coordinate space and cut into two SVGs with `viewBox`, enlarged labels with halo; `SectionSvg`). Sources: `SRC[section]` (`key`/`grv`/`sec`/`tbl`).
 
 ## Conventions
 
-- SVG is built as template strings. Colors always go through CSS variables (`var(--steel)`, `var(--tool)`, …) so that dark mode works. Steel parts use `--steel`, tools and highlights use `--tool`.
-- Data values come from the cited standards (comments name the ISO/KS/DIN source). Values marked 참고 (reference) are approximate. Keep the source comments when editing tables.
+- Symbols vs. numbers: never write a letter symbol glued to a number (`d−t1 35`, `t1 5`). In SVG use `dimText("d − t1", 35)` → *d* − *t*₁ = **35** (symbol italic + subscript, regular weight; value bold; `tail` = tolerance class like `N9` in regular weight). In HTML, `KvGrid` labels/units, `Field` labels, `SourceList` items and table headers go through `symText()`, which formats only the symbols listed in `SYMS` (`parts.tsx`; add new symbols there). Use `<Sym s="t1" />` in hand-written notes and `<Cls c="N9" />` after a size (12N9).
+- Drawing colors always go through the CSS variables above (`var(--steel)`, `var(--tool)`, …) so that dark mode works. Steel parts use `--steel`, tools and highlights use `--tool`.
+- Data values come from the cited standards (comments name the ISO/KS/DIN source). Values marked 참고 (reference) are approximate. Keep the source comments when editing or porting tables, and port values unchanged.
