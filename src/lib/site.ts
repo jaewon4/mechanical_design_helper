@@ -1,8 +1,9 @@
 // 사이트 공통 설정 — 메뉴줄과 홈 카드는 모두 이 목록 하나로 만든다.
 // 새 도구 페이지를 추가할 때는 TOOLS 에 한 줄만 추가하면 된다.
 
-/** GitHub Pages 저장소 이름 경로 (next.config.ts 의 basePath) */
-export const BASE_PATH = "/mechanical_design_helper";
+/** next.config.ts 의 basePath. 사용자 도메인(wonni.shop)의 루트에서 서비스하므로 비워 둔다.
+ *  저장소 기본 주소(jaewon4.github.io/저장소명/)로 되돌리려면 "/mechanical_design_helper" 로 바꾼다. */
+export const BASE_PATH = "";
 
 export type Tool = {
   /** 페이지 경로 (basePath 제외) */

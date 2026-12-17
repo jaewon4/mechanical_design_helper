@@ -12,14 +12,14 @@ This Next.js version (16.5) is newer than most training data: read `AGENTS.md` a
 
 ## Commands
 
-- `npm run dev`: dev server at http://localhost:3000/mechanical_design_helper (note the basePath)
+- `npm run dev`: dev server at http://localhost:3000 (`basePath` is empty)
 - `npm test`: Vitest (`src/**/*.test.ts`). Covers the ISO 286 deviation tables, the bolt/tap calculations and the key tables (the key page's ISO 286 table `TOL` is cross-checked against `tolerance.ts`)
 - `npm run lint`: ESLint (React Compiler rules: no components declared inside components; use plain render functions)
 - `npm run build`: static export to `out/`. `trailingSlash: true`, so each page is `<route>/index.html` (e.g. `out/tolerance/index.html`). Without it, Next also emits a `tolerance/` payload folder next to `tolerance.html`, and static servers send `/tolerance` to that folder instead of the page. `public/tolerance.html`, `public/bolt.html` and `public/key.html` only redirect the old URLs to `tolerance/`, `bolt/`, `key/`. `public/` files are copied as-is.
 
 ## Deployment
 
-Public GitHub repo `jaewon4/mechanical_design_helper`, served by GitHub Pages at https://jaewon4.github.io/mechanical_design_helper/. `.github/workflows/deploy.yml` runs lint, test and build on every push to `main` and deploys `out/` (Pages source = GitHub Actions). `basePath` is `BASE_PATH` in `src/lib/site.ts`; keep it equal to the repo name.
+Public GitHub repo `jaewon4/mechanical_design_helper`, served by GitHub Pages at the custom domain https://wonni.shop/ (DNS at Gabia: four A records for `@` to the GitHub Pages IPs, `www` CNAME to `jaewon4.github.io`; the domain is set in the repo's Settings → Pages, so no `CNAME` file is needed with the Actions deployment). `.github/workflows/deploy.yml` runs lint, test and build on every push to `main` and deploys `out/` (Pages source = GitHub Actions). `basePath` is `BASE_PATH` in `src/lib/site.ts`: empty because the site is served at the domain root (it would be `/mechanical_design_helper` without the custom domain).
 
 ## Structure
 
