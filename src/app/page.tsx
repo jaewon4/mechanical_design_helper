@@ -47,7 +47,7 @@ const ROW = "grid grid-cols-[2.5rem_4rem_minmax(0,1fr)] items-center gap-x-4 px-
 export default function Home() {
   return (
     <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-8 pb-6">
-      <PageHeader title="기계설계 도우미" std="KS · ISO · DIN" range="공차 · 끼워맞춤, 볼트 · 렌치, 키 · 키홈">
+      <PageHeader title="Mechanical Design Helper" std="KS · ISO · DIN" range="공차 · 끼워맞춤, 볼트 · 렌치, 키 · 키홈">
         설계할 때 자주 찾는 규격을 바로 계산하고 그림으로 확인하세요. 아래 부품표에서 도구를 고르세요.
       </PageHeader>
 

@@ -34,7 +34,7 @@ export function TopNav() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1 px-2 sm:px-4">
         <Link href="/" className="mr-4 hidden items-center gap-2.5 py-3 font-bold sm:flex" title="3각법">
           <ProjectionMark />
-          기계설계 도우미
+          Mechanical Design Helper
         </Link>
         <Link href="/" className={cn(tab, pathname === "/" && on)}>
           홈

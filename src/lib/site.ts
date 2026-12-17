@@ -9,11 +9,11 @@ export const BASE_PATH = "";
 
 /** 사이트 주소 (링크 미리보기 og:url · og:image 의 절대 주소 기준) */
 export const SITE_URL = "https://wonni.shop";
-export const SITE_NAME = "기계설계 도우미";
+export const SITE_NAME = "Mechanical Design Helper";
 export const SITE_DESC = "설계할 때 자주 찾는 규격(공차·끼워맞춤, 볼트·렌치, 키·키홈)을 바로 계산하고 그림으로 확인하세요.";
 /** 링크 미리보기(Open Graph) 공통 값. 페이지의 openGraph 는 레이아웃 것을 통째로 바꾸므로 페이지마다 펼쳐 넣는다.
  *  미리보기 이미지 public/og.png 는 scripts/make-icons.mjs 로 만든다. */
-const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "기계설계 도우미 — 공차·끼워맞춤, 볼트·렌치, 키·키홈 규격 계산" };
+const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "Mechanical Design Helper — 공차·끼워맞춤, 볼트·렌치, 키·키홈 규격 계산" };
 const OG = { type: "website", siteName: SITE_NAME, locale: "ko_KR", images: [OG_IMAGE] } satisfies Metadata["openGraph"];
 const TWITTER: Metadata["twitter"] = { card: "summary_large_image", images: [OG_IMAGE] };
 

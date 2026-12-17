@@ -73,7 +73,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" f
   <rect x="${M}" y="${M}" width="${W - 2 * M}" height="${H - 2 * M}" fill="#fff" fill-opacity="0.55" stroke="${INK}" stroke-width="5"/>
   <g transform="translate(96 112) scale(4.6)">${mark(INK, 1.4, BLUE)}</g>
   <text x="362" y="122" font-size="26" fill="${MUTED}">Mechanical Design Helper</text>
-  <text x="356" y="222" font-size="88" font-weight="700" fill="${INK}">기계설계 도우미</text>
+  <text x="356" y="222" font-size="88" font-weight="700" fill="${INK}">Mechanical Design Helper</text>
   <text x="96" y="340" font-size="34" fill="${INK}">설계할 때 자주 찾는 규격을 바로 계산하고 그림으로 확인합니다.</text>
   <rect x="96" y="372" width="64" height="6" fill="${TOOL}"/>
   <line x1="${M}" y1="${tbY}" x2="${W - M}" y2="${tbY}" stroke="${INK}" stroke-width="3"/>

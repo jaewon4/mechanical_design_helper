@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-기계설계 도우미 (Mechanical Design Helper): a static, multi-page web tool for looking up mechanical design standards. All UI text is in Korean; keep new UI text in Korean.
+Mechanical Design Helper (Mechanical Design Helper): a static, multi-page web tool for looking up mechanical design standards. All UI text is in Korean; keep new UI text in Korean.
 
 Built with **Next.js (App Router, static export) + Tailwind CSS v4 + shadcn/ui (base-nova style, Base UI primitives)**. It was migrated from plain HTML/vanilla JS pages; the old versions are in git history (before commit d2551bf). Pages: home, `/tolerance`, `/bolt`, `/key`.
 

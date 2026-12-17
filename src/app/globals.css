@@ -10,7 +10,7 @@
   --font-sans: var(--font-plex-kr), "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", monospace;
   --font-heading: var(--font-plex-kr), "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
-  /* 기계설계 도우미 색 토큰 (그림 · 강조용) — SVG 는 var(--steel) 처럼 원래 변수를 직접 쓴다 */
+  /* Mechanical Design Helper 색 토큰 (그림 · 강조용) — SVG 는 var(--steel) 처럼 원래 변수를 직접 쓴다 */
   --color-steel: var(--steel);
   --color-steel-soft: var(--steel-soft);
   --color-tool: var(--tool);
